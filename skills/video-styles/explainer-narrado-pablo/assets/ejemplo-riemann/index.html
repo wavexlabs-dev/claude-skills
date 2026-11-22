@@ -23,14 +23,15 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 .box b{position:absolute;left:-3px;top:-52px;background:var(--orange);color:var(--ink);font:600 34px/1 'IBM Plex Mono';padding:8px 12px;white-space:nowrap}
 .kin{position:absolute;left:0;right:0;text-align:center;font-family:'Space Grotesk';font-weight:700;letter-spacing:-.03em;line-height:.9}
 .mono{font-family:'IBM Plex Mono';font-weight:500}
+#ch3a,#ch4,#ch8{border-left:10px solid var(--blue)}
 .chip{position:absolute;font:600 36px/1 'IBM Plex Mono';color:var(--ink);background:var(--paper);padding:10px 14px;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .sheet{position:absolute;background:#fff;box-shadow:0 30px 70px rgba(0,0,0,.28),0 4px 10px rgba(0,0,0,.12);transform-origin:0 0}
 .sheet img{display:block;width:100%}
 .hl{position:absolute;background:var(--orange);mix-blend-mode:multiply;transform-origin:0 50%}
-.tile{position:absolute;left:0;top:0;width:120px;height:120px;margin:-60px 0 0 -60px;display:flex;align-items:center;justify-content:center;font:700 54px/1 'Space Grotesk';color:var(--paper);border:3px solid rgba(242,239,230,.55);border-radius:10px}
+.tile{position:absolute;left:0;top:0;width:120px;height:120px;margin:-60px 0 0 -60px;display:flex;align-items:center;justify-content:center;font:700 54px/1 'Space Grotesk';color:var(--paper);border:3px solid rgba(29,45,255,.9);background:rgba(29,45,255,.22);border-radius:10px}
 .tile.p{background:var(--orange);color:var(--ink);border-color:var(--orange);box-shadow:0 0 30px rgba(255,122,26,.35)}
 .fac{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;display:flex;align-items:center;justify-content:center;font:700 80px/1 'Space Grotesk';background:var(--orange);color:var(--ink);border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.45);opacity:0}
-.op{position:absolute;font:700 64px/1 'Space Grotesk';color:var(--paper);margin:-32px 0 0 -20px;opacity:0}
+.op{position:absolute;font:700 64px/1 'Space Grotesk';color:#5B67FF;margin:-32px 0 0 -20px;opacity:0}
 .card{position:absolute;background:#fff;border-radius:14px;box-shadow:0 30px 70px rgba(0,0,0,.25)}
 .win{position:absolute;background:#15161B;border-radius:14px;box-shadow:0 40px 90px rgba(0,0,0,.5);overflow:hidden}
 .win .bar{height:52px;background:#24252C;display:flex;align-items:center;padding-left:20px;gap:10px;font:500 22px 'IBM Plex Mono';color:#9AA3B2}
@@ -39,7 +40,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 .code .k{color:var(--orange)}
 .chk{position:absolute;display:flex;align-items:center;gap:16px;font:600 36px/1 'IBM Plex Mono';color:var(--paper);background:#24252C;padding:18px 24px;border-radius:12px;opacity:0;box-shadow:0 18px 40px rgba(0,0,0,.4)}
 .chk span{width:44px;height:44px;border-radius:50%;background:var(--orange);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:30px}
-.lk{position:absolute;width:230px;height:150px;border:3px dashed rgba(242,239,230,.45);border-radius:12px;font:500 22px/1.25 'IBM Plex Mono';color:rgba(242,239,230,.75);padding:16px;opacity:0}
+.lk{position:absolute;width:230px;height:150px;border:3px dashed #1D2DFF;background:rgba(29,45,255,.14);border-radius:12px;font:500 22px/1.25 'IBM Plex Mono';color:rgba(242,239,230,.75);padding:16px;opacity:0}
 .lk .l{position:absolute;right:12px;bottom:10px;font-size:30px}
 #sub{position:absolute;left:0;right:0;top:1490px;text-align:center;z-index:50}
 #sub span{display:inline-block;background:var(--ink);color:#fff;font:600 36px/1 'Space Grotesk';padding:8px 12px 10px;border-radius:4px}
@@ -72,7 +73,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 <div class="sc paperbg" id="s2">
   <div class="sheet" id="por2" style="left:330px;top:330px;width:420px;transform-origin:50% 50%"><img src="web/img/riemann_retrato.jpg" style="filter:grayscale(1) contrast(1.05)"></div>
   <div class="mono" id="cap2" style="position:absolute;left:330px;top:820px;font-size:26px;color:#555">Bernhard Riemann · 1859</div>
-  <div class="kin" id="k2a" style="top:930px;font-size:86px;color:var(--ink)">hipótesis de</div>
+  <div class="kin" id="k2a" style="top:930px;font-size:86px;color:var(--blue)">hipótesis de</div>
   <div class="kin" id="k2b" style="top:1020px;font-size:190px;color:var(--orange)">Riemann</div>
 </div>
 
@@ -144,7 +145,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
     <div class="chip mtag" style="left:620px;top:1370px;background:var(--orange)">si Riemann ⇒</div>
     <div class="chip mtag" style="left:380px;top:1180px;background:var(--orange)">si Riemann ⇒</div>
   </div>
-  <div class="chip" id="mch12" style="left:90px;top:250px;font-size:44px;padding:14px 20px">matemáticos esperando a Riemann</div>
+  <div class="chip" id="mch12" style="left:90px;top:250px;font-size:44px;padding:14px 20px;background:var(--blue);color:#fff">matemáticos esperando a Riemann</div>
 </div>
 
 <!-- 13 · los resultados que esperaban -->
@@ -161,7 +162,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
       <div class="hl" id="hl14" style="left:150px;top:330px;width:600px;height:88px;opacity:.85"></div>
     </div>
   </div>
-  <div class="kin" id="k14" style="top:1080px;color:var(--ink);font-size:330px;opacity:0;text-shadow:0 10px 40px rgba(242,239,230,.9)">1859</div>
+  <div class="kin" id="k14" style="top:1080px;color:var(--blue);font-size:330px;opacity:0;text-shadow:0 10px 40px rgba(242,239,230,.9)">1859</div>
 </div>
 
 <!-- 16 · cierre -->
@@ -234,12 +235,12 @@ const X1=10000, PX=v=>110+v/X1*800, PY=v=>880-v/1300*760;
    <line x1="110" y1="880" x2="910" y2="880" stroke="#0A0A0F" stroke-width="2"/><line x1="110" y1="120" x2="110" y2="880" stroke="#0A0A0F" stroke-width="2"/>
    <text x="110" y="926">0</text><text x="830" y="926">10 000</text><text x="40" y="${PY(1229)+10}">1229</text></g>
    <path id="band8" d="${bu}${bl}Z" fill="#FF7A1A" opacity="0"/>
-   <path id="li8" d="${dl}" fill="none" stroke="#9AA3B2" stroke-width="5" stroke-dasharray="14 10"/>
+   <path id="li8" d="${dl}" fill="none" stroke="#1D2DFF" stroke-width="5" stroke-dasharray="14 10"/>
    <path id="pi8" d="${d}" fill="none" stroke="#0A0A0F" stroke-width="5"/>
    <rect id="cl8" x="0" y="0" width="0" height="1000" fill="#fff"/>
    <g font-family="IBM Plex Mono" font-weight="600" font-size="40">
     <text id="t8a" x="140" y="90" fill="#0A0A0F">— conteo real</text>
-    <text id="t8b" x="140" y="146" fill="#7A8392" opacity="0">- - estimación</text>
+    <text id="t8b" x="140" y="146" fill="#1D2DFF" opacity="0">- - estimación</text>
     <text id="t8c" x="140" y="202" fill="#FF7A1A" opacity="0">▮ margen de Riemann</text>
     <text id="t8x" x="560" y="980" fill="#0A0A0F" font-size="30"></text></g>`;
   // recorte para dibujar de izquierda a derecha
@@ -368,7 +369,7 @@ async function render(t){
     L.forEach((e,i)=>{ const a=43.75+((i*7)%24)*.015; const p=eo(prog(t,a,a+.35)); e.style.opacity=p; e.style.transform=`translateY(${(1-p)*60}px) scale(${lerp(.8,1,p)})`;
       const fl=prog(t,T.result-.2+((i*5)%24)*.035,T.result-.2+((i*5)%24)*.035+.25);
       if(fl>0){ e.style.borderStyle='solid'; e.style.background=fl>.5?'#FF7A1A':'transparent'; e.style.color=fl>.5?'#0A0A0F':''; e.style.borderColor='#FF7A1A';
-        e.style.transform+=` rotateY(${Math.sin(fl*Math.PI)*90}deg)`; e.querySelector('.l').textContent=fl>.5?'✓':'🔒'; } else { e.style.borderStyle='dashed'; e.style.background='transparent'; e.style.color=''; e.style.borderColor=''; e.querySelector('.l').textContent='🔒'; } });
+        e.style.transform+=` rotateY(${Math.sin(fl*Math.PI)*90}deg)`; e.querySelector('.l').textContent=fl>.5?'✓':'🔒'; } else { e.style.borderStyle='dashed'; e.style.background=''; e.style.color=''; e.style.borderColor=''; e.querySelector('.l').textContent='🔒'; } });
     const q=eo(prog(t,T.si-.08,T.si+.25))*(1-eo(prog(t,T.ahora-.1,T.ahora+.2))); $('dim13').style.background=`rgba(10,10,15,${.72*q})`; op('k13',q);
     $('k13').style.filter=`blur(${(1-eo(prog(t,T.si-.08,T.si+.25)))*16}px)`; $('k13').style.transform=`scale(${lerp(1.15,1,eo(prog(t,T.si-.08,T.si+.25)))+(t-T.si)*.01})`; }
   /* 14 · 1859 */

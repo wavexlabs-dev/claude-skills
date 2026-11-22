@@ -1,4 +1,4 @@
-# Ejemplo: Riemann v3.1 (22 nov 2026)
+# Ejemplo: Riemann v3.2 (22 nov 2026)
 
 `resultado.mp4` (copia ligera) · `hoja.jpg` (hoja de contacto a 2 fps) · `index.html` (la página) · `GUION-60S.md` · `HOJA-DE-HECHOS.md` · `mezcla.json` · `subs3.js` (palabras con tiempo) · `code3.js` (código real de Mathlib).
 

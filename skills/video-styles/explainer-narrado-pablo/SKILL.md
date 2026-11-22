@@ -36,6 +36,7 @@ Estado: un piloto (Riemann v3). Pablo: "mejoró bastante". El crítico ciego le 
 - **Algo se mueve siempre**; cada "mundo" dura 3–8 s con cámara viva por dentro.
 - **Subtítulo de una palabra**, chico, en caja Ink; se baja a y=1700 sobre documentos.
 - **El sello**: ola naranja que barre el footage y deja cajas de detección con etiqueta.
+- **Naranja y azul, los dos**: azul = lo que espera/se estima/la fuente; naranja = lo comprobado/lo que resuelve (`references/motor.md`).
 - **Memes sí, personas desconocidas no**: el momento de humor es un meme reconocible que ilustra la frase que se dice y lleva etiqueta (como el de Math Lady en el piloto). Nunca una cara cualquiera hablando con otra voz.
 
 ## Pendiente / no probado

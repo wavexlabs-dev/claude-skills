@@ -21,7 +21,11 @@
 | `#sub` | subtítulo de una palabra (de `window.W`); y=1490, o 1700 sobre documentos |
 
 ## Paleta y tipos
-Ink #0A0A0F · Paper #F2EFE6 con retícula 36 px · carbón #1C1C21 · naranja #FF7A1A. Space Grotesk 700 para números/palabras, IBM Plex Mono 500/600 para etiquetas. Grano feTurbulence 7 % + viñeta.
+Ink #0A0A0F · Paper #F2EFE6 con retícula 36 px · carbón #1C1C21 · naranja #FF7A1A · **azul #1D2DFF**.
+**Naranja y azul son los dos colores de la identidad; los dos deben aparecer.** En la v3.1 faltó el azul y Pablo lo pidió de vuelta ("sutilmente pero sí usarlo"). Regla de significado:
+- **Azul = lo que espera, lo que se estima, la fuente**: fichas de números compuestos, la curva de estimación, tarjetas «si Riemann ⇒» bloqueadas, filo izquierdo de las etiquetas de fuente, el chip del meme, palabras de apoyo («hipótesis de»), el año histórico (1859).
+- **Naranja = lo comprobado, lo que resuelve, el dato clave**: primos, la ola y las cajas de detección, subrayados, cheques, tarjetas desbloqueadas, la palabra final.
+Sobre fondo carbón el azul va como relleno translúcido + borde, no como texto chico (pierde contraste); el "×" usa #5B67FF. Space Grotesk 700 para números/palabras, IBM Plex Mono 500/600 para etiquetas. Grano feTurbulence 7 % + viñeta.
 
 ## Trampas
 - Componer opacidades multiplicando; no reasignar después de `kin()`.

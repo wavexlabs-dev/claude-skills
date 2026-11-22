@@ -1,0 +1,40 @@
+{
+ "dur": 58.6,
+ "lufs": -13,
+ "salida": "out/mix.wav",
+ "musica": {
+  "archivo": "C:/Users/Pablo/.claude/skills/reel-editorial-pablo/assets/audio/musica_jeep94.mp3",
+  "tempo": 1.0,
+  "db": -9
+ },
+ "voz": "audio/voz.wav",
+ "cues": [
+  {
+   "t": 2.96,
+   "sonido": "impact",
+   "tipo": "acento",
+   "nota": "acento: entra el 167"
+  },
+  {
+   "t": 18.48,
+   "sonido": "knock",
+   "tipo": "chico",
+   "tono": 1.1,
+   "nota": "cae la ficha 2"
+  },
+  {
+   "t": 18.96,
+   "sonido": "knock",
+   "tipo": "chico",
+   "tono": 1.0,
+   "nota": "cae la segunda ficha 2"
+  },
+  {
+   "t": 19.44,
+   "sonido": "knock",
+   "tipo": "chico",
+   "tono": 0.9,
+   "nota": "cae la ficha 3"
+  }
+ ]
+}

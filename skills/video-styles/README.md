@@ -9,6 +9,7 @@ errores aprendidos. Para hacer un video de ese tipo basta con cargar su skill.
 | `es-real-o-es-hype/` | Serie «¿Es real o es hype?»: Pablo pone a prueba un video viral de IA y da un veredicto | EP1 (Swarm Rebuild) |
 | `short-explicativo/` | Short general: Pablo cuenta a cámara una historia de IA/tecnología y cada dato se ve con su fuente | Maya, Dreaming, Kindle |
 | `reel-editorial-pablo/` | Reel editorial: Pablo a cámara alternando con escenas de imagen en la identidad B2 (Ink, azul, Paper, naranja; Space Grotesk), hecho en código y renderizado cuadro por cuadro | Jeep 94, Dreaming v6 |
+| `explainer-narrado-pablo/` | Explainer narrado sin cara al estilo SaaSFlash: voz (Pablo o IA) sobre footage real, documentos fuente, datos animados y transiciones por objeto, en paleta B2, hecho en código | Riemann v3 |
 
 ## Instalar
 ```bash

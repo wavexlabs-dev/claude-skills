@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Riemann v3</title>
+<script src="subs3.js"></script>
+<script src="code3.js"></script>
+<style>
+@font-face{font-family:"Space Grotesk";font-weight:500;src:url(fuentes/space-grotesk-latin-500-normal.woff2)}
+@font-face{font-family:"Space Grotesk";font-weight:700;src:url(fuentes/space-grotesk-latin-700-normal.woff2)}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;src:url(fuentes/ibm-plex-mono-latin-500-normal.woff2)}
+@font-face{font-family:"IBM Plex Mono";font-weight:600;src:url(fuentes/ibm-plex-mono-latin-600-normal.woff2)}
+:root{--ink:#0A0A0F;--paper:#F2EFE6;--orange:#FF7A1A;--char:#1C1C21;--slate:#9AA3B2;--blue:#1D2DFF}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#stage{position:absolute;inset:0;overflow:hidden;background:var(--paper)}
+.sc{position:absolute;inset:0;overflow:hidden;display:none}
+.paperbg{background:var(--paper);background-image:linear-gradient(rgba(10,10,15,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(10,10,15,.045) 1px,transparent 1px);background-size:36px 36px}
+.darkbg{background:var(--char);background-image:linear-gradient(rgba(242,239,230,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(242,239,230,.035) 1px,transparent 1px);background-size:36px 36px}
+.full{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover}
+.cam{position:absolute;inset:0;transform-origin:540px 960px}
+.tint{position:absolute;inset:0;background:var(--orange);mix-blend-mode:multiply;pointer-events:none}
+.waveedge{position:absolute;left:0;right:0;height:180px;background:linear-gradient(to bottom,rgba(255,122,26,0),rgba(255,160,80,.55));mix-blend-mode:screen}
+.box{position:absolute;border:3px solid var(--orange);opacity:0}
+.box b{position:absolute;left:-3px;top:-52px;background:var(--orange);color:var(--ink);font:600 34px/1 'IBM Plex Mono';padding:8px 12px;white-space:nowrap}
+.kin{position:absolute;left:0;right:0;text-align:center;font-family:'Space Grotesk';font-weight:700;letter-spacing:-.03em;line-height:.9}
+.mono{font-family:'IBM Plex Mono';font-weight:500}
+.chip{position:absolute;font:600 36px/1 'IBM Plex Mono';color:var(--ink);background:var(--paper);padding:10px 14px;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.sheet{position:absolute;background:#fff;box-shadow:0 30px 70px rgba(0,0,0,.28),0 4px 10px rgba(0,0,0,.12);transform-origin:0 0}
+.sheet img{display:block;width:100%}
+.hl{position:absolute;background:var(--orange);mix-blend-mode:multiply;transform-origin:0 50%}
+.tile{position:absolute;left:0;top:0;width:120px;height:120px;margin:-60px 0 0 -60px;display:flex;align-items:center;justify-content:center;font:700 54px/1 'Space Grotesk';color:var(--paper);border:3px solid rgba(242,239,230,.55);border-radius:10px}
+.tile.p{background:var(--orange);color:var(--ink);border-color:var(--orange);box-shadow:0 0 30px rgba(255,122,26,.35)}
+.fac{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;display:flex;align-items:center;justify-content:center;font:700 80px/1 'Space Grotesk';background:var(--orange);color:var(--ink);border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.45);opacity:0}
+.op{position:absolute;font:700 64px/1 'Space Grotesk';color:var(--paper);margin:-32px 0 0 -20px;opacity:0}
+.card{position:absolute;background:#fff;border-radius:14px;box-shadow:0 30px 70px rgba(0,0,0,.25)}
+.win{position:absolute;background:#15161B;border-radius:14px;box-shadow:0 40px 90px rgba(0,0,0,.5);overflow:hidden}
+.win .bar{height:52px;background:#24252C;display:flex;align-items:center;padding-left:20px;gap:10px;font:500 22px 'IBM Plex Mono';color:#9AA3B2}
+.win .bar i{width:14px;height:14px;border-radius:50%;background:#3A3B44;display:inline-block}
+.code{position:absolute;left:28px;right:20px;top:70px;font:500 25px/38px 'IBM Plex Mono';color:#C9CDD6;white-space:pre}
+.code .k{color:var(--orange)}
+.chk{position:absolute;display:flex;align-items:center;gap:16px;font:600 36px/1 'IBM Plex Mono';color:var(--paper);background:#24252C;padding:18px 24px;border-radius:12px;opacity:0;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.chk span{width:44px;height:44px;border-radius:50%;background:var(--orange);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:30px}
+.lk{position:absolute;width:230px;height:150px;border:3px dashed rgba(242,239,230,.45);border-radius:12px;font:500 22px/1.25 'IBM Plex Mono';color:rgba(242,239,230,.75);padding:16px;opacity:0}
+.lk .l{position:absolute;right:12px;bottom:10px;font-size:30px}
+#sub{position:absolute;left:0;right:0;top:1490px;text-align:center;z-index:50}
+#sub span{display:inline-block;background:var(--ink);color:#fff;font:600 36px/1 'Space Grotesk';padding:8px 12px 10px;border-radius:4px}
+#grain{position:absolute;inset:0;z-index:40;opacity:.07;mix-blend-mode:overlay;pointer-events:none}
+#vig{position:absolute;inset:0;z-index:39;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.28) 100%)}
+#fade{position:absolute;inset:0;z-index:60;background:#000;opacity:0;pointer-events:none}
+.credit{position:absolute;right:28px;top:1840px;font:500 22px 'IBM Plex Mono';color:rgba(255,255,255,.7)}
+</style></head>
+<body>
+<div id="stage">
+
+<!-- 1 · gancho: footage zeta + ola naranja + 167 -->
+<div class="sc" id="s1">
+  <div class="cam" id="cam1">
+    <img class="full" id="v1">
+    <div class="tint" id="tint1"></div>
+    <div class="waveedge" id="edge1"></div>
+    <div class="box" id="b1a" style="left:300px;top:760px;width:480px;height:400px"><b>ζ(s)</b></div>
+    <div class="box" id="b1b" style="left:120px;top:360px;width:330px;height:330px"><b>plano complejo</b></div>
+    <div class="box" id="b1c" style="left:640px;top:1220px;width:300px;height:250px"><b>primos</b></div>
+  </div>
+  <div class="chip" id="cl1" style="left:330px;top:1080px;font-size:64px;padding:16px 26px;background:var(--orange);opacity:0">+ Claude</div>
+  <div id="dim1" style="position:absolute;inset:0;background:#000;opacity:0"></div>
+  <div class="kin" id="k167" style="top:640px;color:#fff;font-size:420px;opacity:0">167</div>
+  <div class="kin" id="k167b" style="top:1030px;color:var(--orange);font-size:120px;opacity:0">años</div>
+  <div class="credit">Video: 3Blue1Brown</div>
+</div>
+
+<!-- 2 · hipótesis de Riemann -->
+<div class="sc paperbg" id="s2">
+  <div class="sheet" id="por2" style="left:330px;top:330px;width:420px;transform-origin:50% 50%"><img src="web/img/riemann_retrato.jpg" style="filter:grayscale(1) contrast(1.05)"></div>
+  <div class="mono" id="cap2" style="position:absolute;left:330px;top:820px;font-size:26px;color:#555">Bernhard Riemann · 1859</div>
+  <div class="kin" id="k2a" style="top:930px;font-size:86px;color:var(--ink)">hipótesis de</div>
+  <div class="kin" id="k2b" style="top:1020px;font-size:190px;color:var(--orange)">Riemann</div>
+</div>
+
+<!-- 3/4 · la nota de Alpöge y el comunicado de Lean -->
+<div class="sc paperbg" id="s3">
+  <div class="sheet" id="rem" style="left:110px;top:440px;width:860px"><img src="web/img/remark_p1.png">
+    <div class="hl" id="hl3a" style="left:204px;top:133px;width:470px;height:23px"></div>
+    <div class="hl" id="hl3b" style="left:312px;top:133px;width:150px;height:23px"></div>
+  </div>
+  <div class="chip" id="ch3a" style="left:110px;top:330px">alpo.ge/remark.pdf · 20 nov 2026</div>
+  <div class="chip" id="ch3b" style="left:110px;top:1600px;background:var(--orange)">Levent Alpöge · Anthropic</div>
+  <div class="sheet" id="lean" style="left:90px;top:400px;width:900px;border-radius:6px;overflow:hidden"><img src="web/img/lean.png">
+    <div class="hl" id="hl4a" style="left:100px;top:440px;width:690px;height:24px"></div>
+  </div>
+  <div class="chip" id="ch4" style="left:90px;top:300px">Comunidades Lean y Mathlib · 21 nov 2026</div>
+</div>
+
+<!-- 5-7 · primos: nube → 12 = 2·2·3 → recta con huecos -->
+<div class="sc darkbg" id="s5">
+  <div class="cam" id="cam5"><div id="tiles"></div></div>
+  <div class="fac" id="f1">2</div><div class="op" id="o1">×</div>
+  <div class="fac" id="f2">2</div><div class="op" id="o2">×</div>
+  <div class="fac" id="f3">3</div>
+  <div id="br5" style="position:absolute;opacity:0;border:4px solid var(--orange);border-top:none;height:40px"></div>
+  <div class="mono" id="lb5" style="position:absolute;opacity:0;color:var(--orange);font-size:46px;font-weight:600;white-space:nowrap"></div>
+</div>
+
+<!-- 8 · gráfica real π(x) vs estimación -->
+<div class="sc paperbg" id="s8">
+  <div class="card" id="card8" style="left:60px;top:430px;width:960px;height:1000px">
+    <svg id="plot8" width="960" height="1000" viewBox="0 0 960 1000"></svg>
+  </div>
+  <div class="chip" id="ch8" style="left:60px;top:330px">π(x): cuántos primos hay hasta x</div>
+</div>
+
+<!-- 9 · línea crítica (footage) -->
+<div class="sc" id="s9">
+  <div class="cam" id="cam9"><img class="full" id="v9"><div class="tint" id="tint9"></div><div class="waveedge" id="edge9"></div>
+    <div class="box" id="b9" style="left:400px;top:180px;width:280px;height:1560px"><b>¿todos los ceros aquí?</b></div>
+  </div>
+  <div class="kin" id="k9" style="top:820px;color:#fff;font-size:200px;opacity:0;text-shadow:0 10px 40px rgba(0,0,0,.6)">siempre</div>
+  <div class="credit">Video: 3Blue1Brown</div>
+</div>
+
+<!-- 10-11 · Lean: 17 millones de líneas y verificadores -->
+<div class="sc darkbg" id="s10">
+  <div class="kin" id="k10a" style="top:250px;color:#fff;font-size:170px">0</div>
+  <div class="kin" id="k10b" style="top:420px;color:var(--orange);font-size:64px;opacity:0">líneas de código</div>
+  <div class="win" id="win10" style="left:70px;top:560px;width:940px;height:900px">
+    <div class="bar"><i></i><i></i><i></i>&nbsp; Mathlib/NumberTheory/LSeries/RiemannZeta.lean</div>
+    <div class="code" id="code10"></div>
+    <div id="blur10" style="position:absolute;inset:52px 0 0 0;backdrop-filter:blur(0px)"></div>
+  </div>
+  <div class="chk" id="c11a" style="left:130px;top:620px"><span>✓</span>Lean · kernel oficial</div>
+  <div class="chk" id="c11b" style="left:130px;top:780px"><span>✓</span>comparator</div>
+  <div class="chk" id="c11c" style="left:130px;top:940px"><span>✓</span>con-leche</div>
+  <div class="chk" id="c11d" style="left:130px;top:1100px"><span>✓</span>con-ron</div>
+  <div id="ticks11" style="position:absolute;left:0;top:0"></div>
+</div>
+
+<!-- 12 · reacción -->
+<div class="sc" id="s12"><div class="cam" id="cam12"><img class="full" id="v12" style="filter:grayscale(.35) contrast(1.1)"></div><div id="bub12" style="position:absolute;left:600px;top:170px;background:#0A0A0F;color:#fff;font:700 64px/1 'Space Grotesk';padding:26px 34px;border-radius:30px;opacity:0;transform-origin:0 100%">¡¿QUÉ?!</div></div>
+
+<!-- 13 · los resultados que esperaban -->
+<div class="sc darkbg" id="s13">
+  <div class="cam" id="cam13"><div id="locks"></div></div>
+  <div id="dim13" style="position:absolute;inset:0;background:rgba(10,10,15,.0)"></div>
+  <div class="kin" id="k13" style="top:760px;color:#fff;font-size:104px;opacity:0;padding:0 60px">«si Riemann<br>tiene razón…»</div>
+</div>
+
+<!-- 14 · el paper de 1859 -->
+<div class="sc paperbg" id="s14">
+  <div class="cam" id="cam14">
+    <div class="sheet" id="pap14" style="left:90px;top:260px;width:900px"><img src="web/img/monatsberichte1859_p1.png">
+      <div class="hl" id="hl14" style="left:150px;top:330px;width:600px;height:88px;opacity:.85"></div>
+    </div>
+  </div>
+  <div class="kin" id="k14" style="top:1080px;color:var(--ink);font-size:330px;opacity:0;text-shadow:0 10px 40px rgba(242,239,230,.9)">1859</div>
+</div>
+
+<!-- 16 · cierre -->
+<div class="sc" id="s16">
+  <img class="full" id="v16" style="filter:grayscale(1) brightness(.55)"><div class="tint" style="opacity:.75"></div>
+  <div style="position:absolute;inset:0;background:rgba(10,10,15,.45)"></div>
+  <div class="kin" id="k16a" style="top:640px;color:#fff;font-size:92px;opacity:0">¿El descubrimiento</div>
+  <div class="kin" id="k16b" style="top:760px;color:#fff;font-size:92px;opacity:0">es del matemático</div>
+  <div class="kin" id="k16c" style="top:820px;color:var(--orange);font-size:170px;opacity:0">¿o de<br>Claude?</div>
+</div>
+
+<div id="sub"><span id="subw"></span></div>
+<svg id="grain" width="1080" height="1920"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/></filter><rect width="1080" height="1920" filter="url(#n)"/></svg>
+<div id="vig"></div>
+<div id="fade"></div>
+</div>
+
+<script>
+const FPS=30, DUR=58.6;
+const $=id=>document.getElementById(id), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), lerp=(a,b,p)=>a+(b-a)*p;
+const prog=(t,a,b)=>clamp((t-a)/(b-a));
+const eo=p=>1-Math.pow(1-p,3), eio=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2, back=p=>{const c=1.7;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2)};
+// tiempos de la voz (out/voz.json)
+const T={claude:.96,n167:2.96,se:4.96,riemann:6.08,el20:6.64,alpoge:8.08,anuncio:10.08,al:11.20,lean:12.80,resp:14.00,
+ los:14.64,piezas:15.84,doce:17.76,dos1:18.48,dos2:18.96,tres:19.44,pero:19.84,unos:21.52,juntos:22.08,huecos:23.28,
+ hay:24.32,riem2:26.08,limite:27.04,error:28.00,lo:29.12,siempre:31.36,la:31.76,n17:32.88,lineas:33.92,
+ revis:35.28,leanw:35.84,cada:37.44,otros:38.88,distintos:39.84,yaqui:40.32,durante:41.52,si:43.92,ahora:47.12,result:48.08,esperar:49.04,
+ una:49.52,n1859:50.88,yesta:52.40,ia:54.48,el:55.12,del:56.00,o:56.80};
+const WIN={s1:[0,5.3],s2:[4.96,6.9],s3:[6.64,15.0],s5:[14.64,24.32],s8:[24.32,29.12],s9:[29.12,31.76],s10:[31.76,40.32],
+ s12:[40.32,41.52],s13:[41.52,49.52],s14:[49.52,52.40],s3b:[52.40,55.12],s16:[55.12,DUR]};
+const pend=[];
+function frame(img,dir,n,t0,t,rate=1){ const i=clamp(Math.floor((t-t0)*30*rate)+1,1,n); const src=`clips/${dir}/${String(i).padStart(4,'0')}.jpg`;
+  if(img.dataset.src!==src){img.dataset.src=src;img.src=src;pend.push(img.decode().catch(()=>{}));} }
+function show(id,on){ $(id).style.display=on?'block':'none'; }
+function op(id,v){ $(id).style.opacity=v; }
+function wave(tint,edge,t,t0,d=.7,max=.82){ const p=eio(prog(t,t0,t0+d)); $(tint).style.clipPath=`inset(0 0 ${(1-p)*100}% 0)`; $(tint).style.opacity=max;
+  $(edge).style.top=(p*1920-180)+'px'; $(edge).style.opacity=(p>0&&p<1)?1:0; }
+function boxIn(id,t,t0){ const p=eo(prog(t,t0,t0+.22)); const e=$(id); e.style.opacity=p; e.style.transform=`scale(${lerp(1.15,1,p)})`; }
+function kin(id,t,t0,d=.35,blur=24,s0=1.25){ const p=eo(prog(t,t0,t0+d)); const e=$(id); e.style.opacity=p; e.style.filter=`blur(${(1-p)*blur}px)`; e.style.transform=`scale(${lerp(s0,1,p)})`; }
+function hlSweep(id,t,t0,d=.4){ $(id).style.transform=`scaleX(${eio(prog(t,t0,t0+d))})`; }
+function sheetPose(el,L,T0,w,px,py,s,sx,sy,rx=0){ // pone el punto (px,py) de la hoja en (sx,sy) de pantalla, a escala s
+  el.style.left=L+'px'; el.style.top=T0+'px'; el.style.transform=`translate(${sx-L-px*s}px,${sy-T0-py*s}px) scale(${s}) rotateX(${rx}deg)`; }
+
+/* ---------- datos ---------- */
+const isP=n=>{if(n<2)return false;for(let d=2;d*d<=n;d++)if(n%d===0)return false;return true;};
+// nube de fichas 1..100 (posiciones pseudoaleatorias fijas)
+let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+const TILES=[]; for(let n=1;n<=100;n++){ const e=document.createElement('div'); e.className='tile'+(isP(n)?' p':''); e.textContent=n; $('tiles').appendChild(e);
+  TILES.push({n,e,x:rnd()*1400-160,y:rnd()*2300-190,z:rnd(),d:rnd()}); }
+// muro de resultados condicionales
+for(let i=0;i<24;i++){ const e=document.createElement('div'); e.className='lk'; const c=i%4, r=Math.floor(i/4);
+  e.style.left=(-40+c*285+(r%2)*60)+'px'; e.style.top=(170+r*270)+'px'; e.innerHTML=`si Riemann<br>⇒ resultado ${i+1}<span class="l">🔒</span>`; $('locks').appendChild(e); }
+// código Lean real
+(function(){ const c=$('code10'); const lines=window.CODE; let h='';
+  const iRH=lines.findIndex(l=>l.startsWith('def RiemannHypothesis'));
+  const order=[...lines.slice(iRH-3,iRH+2),'',...lines,...lines,...lines];
+  for(const l of order){ const s=l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/^(\s*)(theorem|lemma|def|noncomputable|open|namespace|section|variable|import)\b/,'$1<span class="k">$2</span>'); h+=s+'\n'; }
+  c.innerHTML=h; })();
+// gráfica real: π(x) vs li(x), 0..10 000, margen √x·ln x/(8π) (válido para x ≥ 2657 si RH es cierta)
+const X1=10000, PX=v=>110+v/X1*800, PY=v=>880-v/1300*760;
+(function(){ const svg=$('plot8'); let pc=0,d=`M${PX(0)},${PY(0)}`; const sieve=new Uint8Array(X1+1);
+  for(let i=2;i<=X1;i++){ if(!sieve[i]){ for(let j=i*i;j<=X1;j+=i) sieve[j]=1; d+=`H${PX(i).toFixed(1)}V${PY(++pc).toFixed(1)}`; } } d+=`H${PX(X1)}`;
+  const li=x=>{ let s=0,dx=(x-2)/400; for(let k=0;k<400;k++){const u=2+(k+.5)*dx;s+=dx/Math.log(u);} return s+1.045; };
+  let dl='',bu='',bl=''; const xs=[]; for(let x=20;x<=X1;x+=40) xs.push(x);
+  xs.forEach((x,i)=>{ dl+=(i?'L':'M')+PX(x).toFixed(1)+','+PY(li(x)).toFixed(1); });
+  const bx=xs.filter(x=>x>=2657); const m=x=>Math.sqrt(x)*Math.log(x)/(8*Math.PI);
+  bu=bx.map((x,i)=>(i?'L':'M')+PX(x).toFixed(1)+','+PY(li(x)+m(x)).toFixed(1)).join(''); bl=bx.slice().reverse().map(x=>'L'+PX(x).toFixed(1)+','+PY(li(x)-m(x)).toFixed(1)).join('');
+  svg.innerHTML=`<g font-family="IBM Plex Mono" font-size="30" fill="#555">
+   <line x1="110" y1="880" x2="910" y2="880" stroke="#0A0A0F" stroke-width="2"/><line x1="110" y1="120" x2="110" y2="880" stroke="#0A0A0F" stroke-width="2"/>
+   <text x="110" y="926">0</text><text x="830" y="926">10 000</text><text x="40" y="${PY(1229)+10}">1229</text></g>
+   <path id="band8" d="${bu}${bl}Z" fill="#FF7A1A" opacity="0"/>
+   <path id="li8" d="${dl}" fill="none" stroke="#9AA3B2" stroke-width="5" stroke-dasharray="14 10"/>
+   <path id="pi8" d="${d}" fill="none" stroke="#0A0A0F" stroke-width="5"/>
+   <rect id="cl8" x="0" y="0" width="0" height="1000" fill="#fff"/>
+   <g font-family="IBM Plex Mono" font-weight="600" font-size="40">
+    <text id="t8a" x="140" y="90" fill="#0A0A0F">— conteo real</text>
+    <text id="t8b" x="140" y="146" fill="#7A8392" opacity="0">- - estimación</text>
+    <text id="t8c" x="140" y="202" fill="#FF7A1A" opacity="0">▮ margen de Riemann</text>
+    <text id="t8x" x="560" y="980" fill="#0A0A0F" font-size="30"></text></g>`;
+  // recorte para dibujar de izquierda a derecha
+  svg.insertAdjacentHTML('afterbegin','<defs><clipPath id="cp8"><rect id="cpr8" x="0" y="0" width="0" height="1000"/></clipPath></defs>');
+  ['pi8','li8'].forEach(i=>$(i).setAttribute('clip-path','url(#cp8)')); $('cl8').remove(); })();
+// grano estático
+/* ---------- render ---------- */
+function vis(k,t){ const [a,b]=WIN[k]; return t>=a&&t<b; }
+async function render(t){
+  pend.length=0;
+  for(const k of ['s1','s2','s5','s8','s9','s10','s12','s13','s14','s16']) show(k,vis(k,t));
+  show('s3', vis('s3',t)||vis('s3b',t));
+
+  /* 1 · gancho */
+  if(vis('s1',t)){ frame($('v1'),'c1',168,-.5,t); wave('tint1','edge1',t,.25,.75);
+    boxIn('b1b',t,1.05); boxIn('b1a',t,1.3); boxIn('b1c',t,1.55);
+    $('cam1').style.transform=`translateY(-70px) scale(${1.2+t*.012})`; { const c=eo(prog(t,T.claude-.05,T.claude+.2))*(1-eo(prog(t,T.n167-.15,T.n167+.05))); op('cl1',c); $('cl1').style.transform=`scale(${lerp(1.3,1,c)})`; }
+    op('dim1', .55*eo(prog(t,T.n167-.1,T.n167+.2))); kin('k167',t,T.n167-.05,.32,30,1.4); kin('k167b',t,4.08,.28,16,1.2);
+    // sale: el cuadro se encoge a tarjeta y se va
+    const q=eio(prog(t,T.se,T.se+.34)); const s1=$('s1'); s1.style.transform=`translate(${-q*620}px,${-q*380}px) scale(${1-q*.62}) rotate(${-q*6}deg)`;
+    s1.style.borderRadius=(q*40)+'px'; s1.style.boxShadow=q?'0 40px 80px rgba(0,0,0,.4)':'none'; s1.style.zIndex=5; }
+  /* 2 · Riemann */
+  if(vis('s2',t)){ const p=back(prog(t,T.se+.08,T.se+.45)); $('por2').style.transform=`translateY(${(1-p)*-500}px) rotate(${lerp(-12,-3,p)+(t-T.se)*1.2}deg)`;
+    op('cap2',eo(prog(t,5.3,5.6))); kin('k2a',t,5.04,.3,14,1.1); kin('k2b',t,T.riemann-.05,.3,26,1.35);
+    $('s2').style.transform=`scale(${1+(t-T.se)*.02})`;
+    const q=eio(prog(t,T.el20,T.el20+.3)); $('s2').style.opacity=1-q; }
+  /* 3/4 · nota y comunicado (y 15: regreso a la nota) */
+  if(vis('s3',t)||vis('s3b',t)){ const rem=$('rem'), lean=$('lean');
+    if(t<15){
+      // entra la hoja con inclinación 3D
+      const pin=eo(prog(t,T.el20,T.el20+.55)); let s=.92+pin*.08, sx=540, sy=lerp(1500,970,pin), px=430, py=556, rx=lerp(35,0,pin);
+      // deriva lenta y zoom al renglón al decir "anunció"
+      const z=eio(prog(t,T.anuncio-.1,T.anuncio+.45)); s=lerp(s+(t-T.el20)*.008,2.25,z); px=lerp(px,440,z); py=lerp(py,145,z); sy=lerp(sy,900,z);
+      // al llegar Lean, la nota se va hacia atrás a la izquierda
+      const out=eio(prog(t,T.al,T.al+.4)); sx=lerp(sx,250,out); sy=lerp(sy,700,out); s=lerp(s,.5,out);
+      sheetPose(rem,110,440,860,px,py,s,sx,sy,rx); rem.style.opacity=1-prog(t,T.al+.25,T.al+.5); rem.style.filter=`blur(${out*6}px)`;
+      op('ch3a',eo(prog(t,T.el20+.15,T.el20+.4))*(1-z)); $('ch3a').style.transform=`translateY(${(1-eo(prog(t,T.el20+.15,T.el20+.4)))*30}px)`;
+      const c3b=eo(prog(t,T.alpoge,T.alpoge+.25))*(1-z); op('ch3b',c3b); $('ch3b').style.transform=`translateY(${(1-c3b)*30}px)`;
+      hlSweep('hl3a',t,T.anuncio+.4,.45); $('hl3b').style.transform='scaleX(0)';
+      // comunicado de Lean
+      const lin=eo(prog(t,T.al,T.al+.45)); lean.style.display=t>=T.al?'block':'none';
+      const lz=eio(prog(t,T.resp-.35,T.resp+.2));
+      let ls=lerp(.95,1,lin)+(t-T.al)*.006, lpx=450, lpy=lerp(300,330,prog(t,T.al,T.resp)), lsx=lerp(1400,540,lin), lsy=820;
+      ls=lerp(ls,1.15,lz); lpx=lerp(lpx,440,lz); lpy=lerp(lpy,452,lz); lsy=lerp(lsy,900,lz);
+      sheetPose(lean,90,400,900,lpx,lpy,ls,lsx,lsy,0); lean.style.transform+=` rotate(${(1-lin)*8}deg)`;
+      hlSweep('hl4a',t,T.resp-.1,.4);
+      op('ch4',eo(prog(t,T.al+.2,T.al+.45))*(1-lz));
+      // salida: el comunicado se encoge hacia el centro (se vuelve una ficha)
+      const lo=eio(prog(t,T.los-.05,T.los+.3)); if(lo>0){ lean.style.opacity=1-lo; lean.style.transform+=` scale(${1-lo*.8})`; }
+      $('s3').style.opacity=1-lo;
+    } else {
+      // 15 · regreso a la nota: "trabajando con una IA"
+      $('s3').style.opacity=1; lean.style.display='none'; op('ch3a',0); op('ch3b',0); op('ch4',0); rem.style.opacity=1; rem.style.filter='none';
+      const p=eo(prog(t,T.yesta,T.yesta+.5)); const s=lerp(1.4,2.6,p)+(t-T.yesta)*.03;
+      sheetPose(rem,110,440,860,lerp(440,414,p),145,s,540,900,0);
+      $('hl3a').style.transform='scaleX(1)'; $('hl3a').style.opacity=.35; hlSweep('hl3b',t,T.ia-.25,.35); $('hl3b').style.opacity=1;
+    } }
+  /* 5-7 · primos */
+  if(vis('s5',t)){ const ph1=prog(t,T.doce-.15,T.doce+.35), ph2=eio(prog(t,T.pero,T.pero+.55));
+    // cámara: pan sobre la recta
+    let pan; if(t<T.juntos-.2) pan=lerp(4.5,8.5,prog(t,T.pero,T.juntos-.2)); else if(t<T.huecos-.25) pan=lerp(8.5,12,eio(prog(t,T.juntos-.2,T.juntos+.4))); else pan=lerp(12,93,eio(prog(t,T.huecos-.25,T.huecos+.2)));
+    const whip=(t>T.huecos-.25&&t<T.huecos+.2)?Math.sin(prog(t,T.huecos-.25,T.huecos+.2)*Math.PI)*14:0;
+    $('cam5').style.filter=whip?`blur(${whip}px)`:'none';
+    const drift=(t-T.los);
+    for(const o of TILES){ // nube
+      const zz=o.z, sc=lerp(.45,1.25,zz)*(1+drift*.02); let x=540+(o.x-540)*(1+drift*.03), y=960+(o.y-960)*(1+drift*.03)+Math.sin(drift*1.3+o.d*6)*10;
+      const app=eo(prog(t,T.los+o.d*.9,T.los+o.d*.9+.35));
+      let opa=app*lerp(.35,1,zz), blur=(1-zz)*5, s=sc*lerp(.6,1,app), rot=(o.d-.5)*30*(1-ph2);
+      if(o.n===12){ const f=eio(ph1); x=lerp(x,540,f); y=lerp(y,640,f); s=lerp(s,2.6,f); opa=lerp(opa,1,f); blur=lerp(blur,0,f); rot=lerp(rot,0,f);
+        const up=eo(prog(t,T.dos1-.1,T.dos1+.2)); y-=up*90; s*=1-up*.25; }
+      else if(ph1>0){ opa*=lerp(1,.25,eo(ph1)); blur+=eo(ph1)*6; }
+      // recta numérica
+      if(ph2>0){ const lx=540+(o.n-pan)*140, ly=960; x=lerp(x,lx,ph2); y=lerp(y,ly,ph2); s=lerp(s,1,ph2); opa=lerp(opa,1,ph2); blur=lerp(blur,0,ph2); rot=lerp(rot,0,ph2); }
+      o.e.style.transform=`translate(${x}px,${y}px) scale(${s}) rotate(${rot}deg)`; o.e.style.opacity=opa; o.e.style.filter=blur>.3?`blur(${blur}px)`:'none';
+      // gemelos laten
+      if(ph2>=1&&[11,13,17,19].includes(o.n)&&t>T.juntos&&t<T.huecos-.3){ o.e.style.transform+=` translateY(${-14*Math.abs(Math.sin((t-T.juntos)*6))}px)`; }
+    }
+    // factores
+    const fx=[300,540,780], ft=[T.dos1,T.dos2,T.tres];
+    ['f1','f2','f3'].forEach((id,i)=>{ const p=back(prog(t,ft[i]-.02,ft[i]+.28)); const e=$(id); const out=eio(prog(t,T.pero-.05,T.pero+.3));
+      e.style.opacity=clamp(p*3)*(1-out); e.style.transform=`translate(${fx[i]}px,${lerp(860,1000,p)}px) scale(${lerp(.6,1,p)})`; });
+    ['o1','o2'].forEach((id,i)=>{ const p=eo(prog(t,ft[i+1]-.12,ft[i+1]+.1)); const out=eio(prog(t,T.pero-.05,T.pero+.3)); const e=$(id); e.style.opacity=p*(1-out); e.style.left=(420+i*240)+'px'; e.style.top='1000px'; });
+    // corchetes
+    const br=$('br5'), lb=$('lb5');
+    if(t>T.juntos&&t<T.huecos-.25){ const p=eo(prog(t,T.juntos,T.juntos+.25)); const x0=540+(11-pan)*140-60, x1=540+(13-pan)*140+60;
+      br.style.left=x0+'px'; br.style.width=(x1-x0)+'px'; br.style.top='1040px'; br.style.opacity=p; lb.textContent='juntos: 11 y 13'; lb.style.left=x0+'px'; lb.style.top='1110px'; lb.style.opacity=p; }
+    else if(t>=T.huecos+.15){ const p=eo(prog(t,T.huecos+.15,T.huecos+.4)); const x0=540+(90-pan)*140-60, x1=540+(96-pan)*140+60;
+      br.style.left=x0+'px'; br.style.width=(x1-x0)+'px'; br.style.top='1040px'; br.style.opacity=p; lb.textContent='entre 89 y 97: ningún primo'; lb.style.left=(x0-20)+'px'; lb.style.top='1110px'; lb.style.opacity=p; }
+    else { br.style.opacity=0; lb.style.opacity=0; } }
+  /* 8 · gráfica */
+  if(vis('s8',t)){ const pin=eo(prog(t,T.hay,T.hay+.4)); $('card8').style.transform=`translateY(${(1-pin)*300}px) rotate(${(1-pin)*-4}deg)`; $('card8').style.opacity=pin;
+    $('s8').style.transform=`scale(${1+(t-T.hay)*.012})`;
+    const dr=prog(t,T.hay+.3,T.riem2+.3); $('cpr8').setAttribute('width',PX(X1*dr)+4);
+    $('t8x').textContent='x = '+Math.round(X1*dr).toLocaleString('es-MX');
+    op('t8b',eo(prog(t,24.56,24.86))); $('t8c').setAttribute('opacity',eo(prog(t,T.limite,T.limite+.3))); $('band8').setAttribute('opacity',.85*eo(prog(t,T.limite,T.limite+.5)));
+    $('t8b').setAttribute('opacity',eo(prog(t,24.56,24.86)));
+    op('ch8',eo(prog(t,T.hay+.2,T.hay+.45)));
+    const o=eio(prog(t,T.lo-.05,T.lo+.25)); $('s8').style.opacity=1; if(o>0){ $('card8').style.transform=`scale(${1+o*2})`; $('s8').style.opacity=1-o; } }
+  /* 9 · línea crítica */
+  if(vis('s9',t)){ frame($('v9'),'c2',96,T.lo-.3,t); wave('tint9','edge9',t,T.lo+.25,.6,.55); boxIn('b9',t,T.lo+.9);
+    $('cam9').style.transform=`scale(${1.1-(t-T.lo)*.03})`; kin('k9',t,T.siempre-.05,.3,24,1.3);
+    const i=eio(prog(t,T.lo-.05,T.lo+.25)); $('s9').style.opacity=i; }
+  /* 10-11 · código y verificadores */
+  if(vis('s10',t)){ const n=17e6*eio(prog(t,T.n17-.25,T.lineas+.1)); $('k10a').textContent=Math.round(n).toLocaleString('es-MX');
+    kin('k10a',t,T.la,.3,14,1.15); kin('k10b',t,T.lineas-.05,.25,10,1.1);
+    const win=$('win10'), pin=eo(prog(t,T.la,T.la+.45)); win.style.transform=`translateY(${(1-pin)*700}px) perspective(1400px) rotateX(${(1-pin)*25}deg)`;
+    // scroll del código: arranca en la definición de RiemannHypothesis y acelera
+    const sp=Math.pow(prog(t,T.n17-.4,T.revis),2)*14000 + Math.max(0,t-T.revis)*900; $('code10').style.transform=`translateY(${-sp}px)`;
+    const mb=clamp((prog(t,T.n17,T.n17+.4)))*(t<T.revis?1:0)*5; $('code10').style.filter=mb?`blur(${mb}px)`:'none';
+    // 11 · verificadores: la ventana se oscurece y salen los cheques
+    const d=eio(prog(t,T.revis-.05,T.revis+.35)); win.style.opacity=1-d*.75; $('k10a').style.opacity*=1-d; $('k10b').style.opacity=eo(prog(t,T.lineas-.05,T.lineas+.2))*(1-d);
+    const ct=[T.leanw,T.otros+.1,T.otros+.45,T.distintos]; ['c11a','c11b','c11c','c11d'].forEach((id,i)=>{ const p=back(prog(t,ct[i],ct[i]+.3)); $(id).style.opacity=clamp(p*2); $(id).style.transform=`translateX(${(1-p)*-80}px) scale(${lerp(.85,1,p)})`; });
+    // "cada paso lógico": columna rápida de cheques
+    const tk=$('ticks11'); if(!tk.dataset.ok){ let h=''; for(let i=0;i<14;i++) h+=`<div class="tick" style="position:absolute;left:${880}px;top:${600+i*64}px;width:44px;height:44px;border-radius:50%;background:#FF7A1A;color:#0A0A0F;font:700 28px/44px 'Space Grotesk';text-align:center;opacity:0">✓</div>`; tk.innerHTML=h; tk.dataset.ok=1; }
+    $$('#ticks11 .tick').forEach((e,i)=>{ const a=T.cada+i*.07; e.style.opacity=eo(prog(t,a,a+.1))*(1-prog(t,T.otros-.2,T.otros)); });
+    $('s10').style.transform=`scale(${1+(t-T.la)*.006})`; }
+  /* 12 · reacción */
+  if(vis('s12',t)){ frame($('v12'),'c5',50,T.yaqui-1.2,T.yaqui); { const b=back(prog(t,T.yaqui+.1,T.yaqui+.35)); op('bub12',clamp(b*2)); $('bub12').style.transform=`scale(${lerp(.6,1,b)})`; } const p=eo(prog(t,T.yaqui,T.yaqui+.18)); $('cam12').style.transform=`scale(${lerp(1.25,1.08,p)+(t-T.yaqui)*.05})`; }
+  /* 13 · resultados condicionales */
+  if(vis('s13',t)){ const L=$$('#locks .lk'); const dr=t-T.durante;
+    $('cam13').style.transform=`scale(${1.12+dr*.025}) translateY(${-dr*10}px)`; L.forEach((e,i)=>{ const k=Math.floor((t-T.si)*6)%24; if(t>T.si&&t<T.ahora&&i===((k*7)%24)) e.style.borderColor='#FF7A1A'; });
+    L.forEach((e,i)=>{ const a=T.durante-.5+((i*7)%24)*.025; const p=eo(prog(t,a,a+.35)); e.style.opacity=p; e.style.transform=`translateY(${(1-p)*60}px) scale(${lerp(.8,1,p)})`;
+      const fl=prog(t,T.result-.2+((i*5)%24)*.035,T.result-.2+((i*5)%24)*.035+.25);
+      if(fl>0){ e.style.borderStyle='solid'; e.style.background=fl>.5?'#FF7A1A':'transparent'; e.style.color=fl>.5?'#0A0A0F':''; e.style.borderColor='#FF7A1A';
+        e.style.transform+=` rotateY(${Math.sin(fl*Math.PI)*90}deg)`; e.querySelector('.l').textContent=fl>.5?'✓':'🔒'; } else { e.style.borderStyle='dashed'; e.style.background='transparent'; e.style.color=''; e.style.borderColor=''; e.querySelector('.l').textContent='🔒'; } });
+    const q=eo(prog(t,T.si-.08,T.si+.25))*(1-eo(prog(t,T.ahora-.1,T.ahora+.2))); $('dim13').style.background=`rgba(10,10,15,${.72*q})`; op('k13',q);
+    $('k13').style.filter=`blur(${(1-eo(prog(t,T.si-.08,T.si+.25)))*16}px)`; $('k13').style.transform=`scale(${lerp(1.15,1,eo(prog(t,T.si-.08,T.si+.25)))+(t-T.si)*.01})`; }
+  /* 14 · 1859 */
+  if(vis('s14',t)){ const p=eo(prog(t,T.una,T.una+.45)); const s=lerp(1.6,1.05,p)+(t-T.una)*.02;
+    $('pap14').style.transform=`translate(0,${(1-p)*-120}px) scale(${s}) rotate(${(1-p)*3}deg)`; $('pap14').style.transformOrigin='50% 30%';
+    hlSweep('hl14',t,T.una+.6,.45); kin('k14',t,T.n1859-.05,.32,28,1.4); }
+  /* 16 · cierre */
+  if(vis('s16',t)){ frame($('v16'),'c6',120,T.el,t,.8); $('v16').style.transform=`scale(${1.15+(t-T.el)*.03})`;
+    op('k16a',0); op('k16b',0); kin('k16c',t,T.o-.1,.3,24,1.3);
+    op('fade',0); } else op('fade',0);
+  /* subtítulo: una palabra */
+  let w=''; if(!(vis('s16',t)&&t>T.o-.1)) for(let i=0;i<W.length;i++){ const a=W[i][1]-.03, b=(i+1<W.length?Math.min(W[i+1][1]-.03,W[i][2]+.3):W[i][2]+.3); if(t>=a&&t<b){w=W[i][0];break;} }
+  $('subw').textContent=w; $('sub').style.top=((vis('s3',t)||vis('s3b',t)||vis('s14',t))?1700:1490)+'px'; $('sub').style.display=w?'block':'none';
+  if(pend.length) await Promise.all(pend);
+}
+window.render=render;
+window.ESTADO=t=>{ const k=Object.keys(WIN).find(k=>vis(k,t))||'s16'; return {id:k,camara:'ninguna',fondo:'footage',titular:null,elemento:null}; };
+render(0);
+</script>
+</body></html>

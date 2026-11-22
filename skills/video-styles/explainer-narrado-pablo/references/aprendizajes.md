@@ -19,6 +19,7 @@
 - **Logo ajeno en el primer cuadro**: el clip empezaba en el logo de 3Blue1Brown. Revisar el cuadro 0 de cada clip.
 - **Títulos recortados del video fuente** en el borde ("…tion"). Al recortar 16:9 → 9:16, hacer punch-in y subir para sacar los títulos.
 - **Cara que habla con otra voz**: un youtuber con la boca moviéndose sobre la narración confunde (el crítico creyó que era Pablo). Cuadro congelado + globo.
+- **Reacción sin sentido** (v3 → v3.1): un youtuber desconocido congelado con globo «¡¿QUÉ?!» en «Y aquí está lo grande». Pablo: "no se entiende por qué o para qué aparece, no dice nada". → Un meme **reconocible** que ilustre la frase, recortado o etiquetado, y que conecte con la escena siguiente. En v3.1: Confused Math Lady en «muchos matemáticos escribieron», con etiquetas «si Riemann ⇒» y el chip «matemáticos esperando a Riemann»; luego se encoge y se vuelve el muro de tarjetas. «Lo grande» pasó a ser los cuatro verificadores juntándose en un ✓ gigante.
 - **Final con fundido a negro**: mata el loop. Sostener la última frase y cortar.
 - **Etiqueta borrosa**: un `opacity` puesto después de la animación pisó el valor. Componer opacidades multiplicando.
 - **Zoom que corta el encabezado del documento**: al acercar, mantener el margen izquierdo en cuadro.

@@ -131,10 +131,21 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
   <div class="chk" id="c11c" style="left:130px;top:940px"><span>✓</span>con-leche</div>
   <div class="chk" id="c11d" style="left:130px;top:1100px"><span>✓</span>con-ron</div>
   <div id="ticks11" style="position:absolute;left:0;top:0"></div>
+  <div id="big11" style="position:absolute;left:290px;top:710px;width:500px;height:500px;border-radius:50%;background:var(--orange);color:var(--ink);font:700 320px/500px 'Space Grotesk';text-align:center;opacity:0;box-shadow:0 0 120px rgba(255,122,26,.5)">✓</div>
 </div>
 
 <!-- 12 · reacción -->
-<div class="sc" id="s12"><div class="cam" id="cam12"><img class="full" id="v12" style="filter:grayscale(.35) contrast(1.1)"></div><div id="bub12" style="position:absolute;left:600px;top:170px;background:#0A0A0F;color:#fff;font:700 64px/1 'Space Grotesk';padding:26px 34px;border-radius:30px;opacity:0;transform-origin:0 100%">¡¿QUÉ?!</div></div>
+<div class="sc darkbg" id="s12">
+  <div class="cam" id="cam12">
+    <div class="sheet" id="meme12" style="left:90px;top:640px;width:900px;transform-origin:50% 50%;border:10px solid #fff"><img src="web/meme/mathlady.jpg"></div>
+    <div class="chip mtag" style="left:60px;top:470px;background:var(--orange)">si Riemann ⇒</div>
+    <div class="chip mtag" style="left:600px;top:400px;background:var(--orange)">si Riemann ⇒</div>
+    <div class="chip mtag" style="left:120px;top:1300px;background:var(--orange)">si Riemann ⇒</div>
+    <div class="chip mtag" style="left:620px;top:1370px;background:var(--orange)">si Riemann ⇒</div>
+    <div class="chip mtag" style="left:380px;top:1180px;background:var(--orange)">si Riemann ⇒</div>
+  </div>
+  <div class="chip" id="mch12" style="left:90px;top:250px;font-size:44px;padding:14px 20px">matemáticos esperando a Riemann</div>
+</div>
 
 <!-- 13 · los resultados que esperaban -->
 <div class="sc darkbg" id="s13">
@@ -180,8 +191,8 @@ const T={claude:.96,n167:2.96,se:4.96,riemann:6.08,el20:6.64,alpoge:8.08,anuncio
  hay:24.32,riem2:26.08,limite:27.04,error:28.00,lo:29.12,siempre:31.36,la:31.76,n17:32.88,lineas:33.92,
  revis:35.28,leanw:35.84,cada:37.44,otros:38.88,distintos:39.84,yaqui:40.32,durante:41.52,si:43.92,ahora:47.12,result:48.08,esperar:49.04,
  una:49.52,n1859:50.88,yesta:52.40,ia:54.48,el:55.12,del:56.00,o:56.80};
-const WIN={s1:[0,5.3],s2:[4.96,6.9],s3:[6.64,15.0],s5:[14.64,24.32],s8:[24.32,29.12],s9:[29.12,31.76],s10:[31.76,40.32],
- s12:[40.32,41.52],s13:[41.52,49.52],s14:[49.52,52.40],s3b:[52.40,55.12],s16:[55.12,DUR]};
+const WIN={s1:[0,5.3],s2:[4.96,6.9],s3:[6.64,15.0],s5:[14.64,24.32],s8:[24.32,29.12],s9:[29.12,31.76],s10:[31.76,41.52],
+ s12:[41.52,44.1],s13:[43.8,49.52],s14:[49.52,52.40],s3b:[52.40,55.12],s16:[55.12,DUR]};
 const pend=[];
 function frame(img,dir,n,t0,t,rate=1){ const i=clamp(Math.floor((t-t0)*30*rate)+1,1,n); const src=`clips/${dir}/${String(i).padStart(4,'0')}.jpg`;
   if(img.dataset.src!==src){img.dataset.src=src;img.src=src;pend.push(img.decode().catch(()=>{}));} }
@@ -340,17 +351,21 @@ async function render(t){
     const mb=clamp((prog(t,T.n17,T.n17+.4)))*(t<T.revis?1:0)*5; $('code10').style.filter=mb?`blur(${mb}px)`:'none';
     // 11 · verificadores: la ventana se oscurece y salen los cheques
     const d=eio(prog(t,T.revis-.05,T.revis+.35)); win.style.opacity=1-d*.75; $('k10a').style.opacity*=1-d; $('k10b').style.opacity=eo(prog(t,T.lineas-.05,T.lineas+.2))*(1-d);
-    const ct=[T.leanw,T.otros+.1,T.otros+.45,T.distintos]; ['c11a','c11b','c11c','c11d'].forEach((id,i)=>{ const p=back(prog(t,ct[i],ct[i]+.3)); $(id).style.opacity=clamp(p*2); $(id).style.transform=`translateX(${(1-p)*-80}px) scale(${lerp(.85,1,p)})`; });
+    const ct=[T.leanw,T.otros+.1,T.otros+.45,T.distintos]; const g=eio(prog(t,T.yaqui-.05,T.yaqui+.3)); ['c11a','c11b','c11c','c11d'].forEach((id,i)=>{ const p=back(prog(t,ct[i],ct[i]+.3)); $(id).style.opacity=clamp(p*2)*(1-g); $(id).style.transform=`translate(${(1-p)*-80+g*300}px,${g*(300-i*160)}px) scale(${lerp(.85,1,p)*(1-g*.7)})`; });
+    { const b=back(prog(t,T.yaqui+.15,T.yaqui+.5)); op('big11',clamp(b*2)); $('big11').style.transform=`scale(${lerp(.3,1,b)+Math.max(0,t-T.yaqui-.5)*.05}) rotate(${(1-clamp(b))*-25}deg)`; win.style.opacity=(1-d*.75)*(1-g); }
     // "cada paso lógico": columna rápida de cheques
     const tk=$('ticks11'); if(!tk.dataset.ok){ let h=''; for(let i=0;i<14;i++) h+=`<div class="tick" style="position:absolute;left:${880}px;top:${600+i*64}px;width:44px;height:44px;border-radius:50%;background:#FF7A1A;color:#0A0A0F;font:700 28px/44px 'Space Grotesk';text-align:center;opacity:0">✓</div>`; tk.innerHTML=h; tk.dataset.ok=1; }
     $$('#ticks11 .tick').forEach((e,i)=>{ const a=T.cada+i*.07; e.style.opacity=eo(prog(t,a,a+.1))*(1-prog(t,T.otros-.2,T.otros)); });
     $('s10').style.transform=`scale(${1+(t-T.la)*.006})`; }
   /* 12 · reacción */
-  if(vis('s12',t)){ frame($('v12'),'c5',50,T.yaqui-1.2,T.yaqui); { const b=back(prog(t,T.yaqui+.1,T.yaqui+.35)); op('bub12',clamp(b*2)); $('bub12').style.transform=`scale(${lerp(.6,1,b)})`; } const p=eo(prog(t,T.yaqui,T.yaqui+.18)); $('cam12').style.transform=`scale(${lerp(1.25,1.08,p)+(t-T.yaqui)*.05})`; }
+  if(vis('s12',t)){ const p=back(prog(t,T.durante,T.durante+.45)); const m=$('meme12'); const out=eio(prog(t,43.75,44.1));
+    m.style.transform=`translateY(${(1-p)*900}px) rotate(${lerp(9,-2,clamp(p))+(t-T.durante)*.6}deg) scale(${1-out*.75})`; m.style.opacity=1-out*.6;
+    $$('#s12 .mtag').forEach((e,i)=>{ const a=T.durante+.45+i*.22; const q=eo(prog(t,a,a+.25)); e.style.opacity=q*(1-out); e.style.transform=`translateY(${(1-q)*30+Math.sin((t+i)*2)*8}px)`; });
+    const c=eo(prog(t,T.durante+.2,T.durante+.45)); op('mch12',c*(1-out)); $('cam12').style.transform=`scale(${1+(t-T.durante)*.03})`; }
   /* 13 · resultados condicionales */
   if(vis('s13',t)){ const L=$$('#locks .lk'); const dr=t-T.durante;
     $('cam13').style.transform=`scale(${1.12+dr*.025}) translateY(${-dr*10}px)`; L.forEach((e,i)=>{ const k=Math.floor((t-T.si)*6)%24; if(t>T.si&&t<T.ahora&&i===((k*7)%24)) e.style.borderColor='#FF7A1A'; });
-    L.forEach((e,i)=>{ const a=T.durante-.5+((i*7)%24)*.025; const p=eo(prog(t,a,a+.35)); e.style.opacity=p; e.style.transform=`translateY(${(1-p)*60}px) scale(${lerp(.8,1,p)})`;
+    L.forEach((e,i)=>{ const a=43.75+((i*7)%24)*.015; const p=eo(prog(t,a,a+.35)); e.style.opacity=p; e.style.transform=`translateY(${(1-p)*60}px) scale(${lerp(.8,1,p)})`;
       const fl=prog(t,T.result-.2+((i*5)%24)*.035,T.result-.2+((i*5)%24)*.035+.25);
       if(fl>0){ e.style.borderStyle='solid'; e.style.background=fl>.5?'#FF7A1A':'transparent'; e.style.color=fl>.5?'#0A0A0F':''; e.style.borderColor='#FF7A1A';
         e.style.transform+=` rotateY(${Math.sin(fl*Math.PI)*90}deg)`; e.querySelector('.l').textContent=fl>.5?'✓':'🔒'; } else { e.style.borderStyle='dashed'; e.style.background='transparent'; e.style.color=''; e.style.borderColor=''; e.querySelector('.l').textContent='🔒'; } });

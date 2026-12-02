@@ -4,9 +4,8 @@ Skills de Claude Code para contenido y video, más el proceso de los Shorts.
 
 | Carpeta | Para qué |
 |---|---|
-| `skills/video-styles/` | **Una skill por formato de video** (autocontenidas): `es-real-o-es-hype` (la serie), `short-explicativo` (Short general con fuentes) y `reel-editorial-pablo` (reel editorial B2 hecho en código). Ver su README |
+| `skills/video-styles/` | **Una skill por formato de video** (autocontenidas): `es-real-o-es-hype` (la serie), `short-explicativo` (Short general con fuentes) y `reel-editorial-pablo` (reel editorial B2 hecho en código), `video-largo-y-teaser` (episodio largo de YouTube + teaser). Ver su README |
 | `video-short/` | Proceso de Shorts/Reels: corte, escenas en HyperFrames, subtítulos, música, QA |
-| `video-largo-y-teaser/` | Proceso del episodio largo de YouTube + teaser: guion, cámara ↔ pantalla, gráficos, voz, crítico, publicación. **`references/reglas-aprendidas.md` = lo que falló en EP1–EP4**; pipeline del EP4 en `assets/pipeline-referencia/ep4/` |
 | `marca-pablo-video/` | Marca: Nocturno morado, Inter Tight, encuadres, voz. **`references/flujo-shorts.md` = reglas acordadas** |
 | `shorts-pablo/` | Proceso documentado, memoria de Claude, scripts (mezcla, copia ligera, 4K en Higgsfield) y el EP1 de ejemplo |
 | `html-reel/`, `estudio-video-codigo/`, `content-creator/`, … | Otras skills de contenido |
@@ -18,7 +17,7 @@ git clone https://github.com/wavexlabs-dev/claude-skills.git ~/claude-skills
 ```
 
 ```bash
-mkdir -p ~/.claude/skills && cp -R ~/claude-skills/skills/video-styles/* ~/claude-skills/video-short ~/claude-skills/video-largo-y-teaser ~/claude-skills/marca-pablo-video ~/.claude/skills/
+mkdir -p ~/.claude/skills && cp -R ~/claude-skills/skills/video-styles/* ~/claude-skills/video-short ~/claude-skills/marca-pablo-video ~/.claude/skills/
 ```
 
 Dependencias de `video-short` (Mac con Homebrew):

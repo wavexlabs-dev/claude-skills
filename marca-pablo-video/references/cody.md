@@ -50,3 +50,10 @@ Fuente: las 4 vistas que generó Muse en la app (refs/cody_*.png, tomadas de las
 - Escala: llega arriba de la rodilla de Pablo; sentado en el escritorio, la cabeza le queda a la altura del pecho.
 - Lentes: con lentes = cool/presumido; sin lentes = curiosidad/travesura.
 - Tomas hechas en EP1: intro, México, lentes, celular, ticket, despedida.
+- **EP4 (Higgsfield):** 7 escenas de 4 s (bienvenida, se tapa los ojos, chatea, abraza el teléfono, presume una
+  llavecita, escucha una nota de voz, señala los comentarios). Cody llevaba lentes y teléfono verde, como en el
+  tablero de Muse. Costo: cuadro clave GPT Image 0.75 créditos + Seedance 2.5 de 4 s a 1080p 81 créditos, ~572 créditos
+  en total. Primero una de prueba, y las demás con el sí de Pablo.
+- Integración: fundido de 0.3 s, plano medio forzado, rótulos movidos lejos de la esquina de Cody y revisión de la
+  boca cuadro por cuadro.
+- Sume: si no hay saldo, dejar los prompts en `_edicion/cody/PROMPTS_CODY.md` y cotizar en Higgsfield.

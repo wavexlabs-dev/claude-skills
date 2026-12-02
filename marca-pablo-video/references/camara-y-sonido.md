@@ -24,6 +24,22 @@ abajo; debajo de la barbilla si el cuadro está limpio. Nada de titulares mientr
 - **Música** (`assets/plantillas/music.json`): progresiva sintetizada, 90 bpm, Dmaj9 / Bm9 / Gmaj9 / Asus — cálida y
   nocturna. Generarla con `npm run music` del motor de `estudio-video-codigo`.
 - Claude no oye: medir y que Pablo escuche.
+- **Voz de Adobe Podcast:** Pablo pasa la voz por Adobe Podcast. Exportarla sola (`adobe_podcast/EPn_voz_Vk.wav`),
+  del largo exacto del corte. Al volver, verificar duración y desfase. Si el corte cambia, reusarla por pedazos con
+  fundidos de 3 ms; sin ellos se oyen «crujiditos».
+- Limitador final a −1.5 dBTP; medir el pico real del master.
 
-## Ritmo
-- Alternar seguido entre la pantalla y la toma a cámara para dar dinamismo, salvo cuando la voz señala la pantalla ("aquí", "miren", "clic") o hay acción en la app.
+## Pantalla compartida (dirección de Pablo, EP3–EP4)
+- La app va a **cuadro completo** y Pablo en una **burbuja** a un lado (abajo a la derecha, aro `#8a6bff`). Al revés no.
+- Todo el episodio va a **1.2x** (voz e imagen), sin preguntar.
+
+## Ritmo cámara ↔ pantalla (EP4, 2026-12-01)
+- **Pantalla** cuando algo cambia en ella, cuando Pablo la ve mientras explica lo que pasa, o cuando la señala
+  («aquí», «del lado izquierdo») mientras la ve. Ejemplo: configurar Wapissimo (lectura vs. lectura y escritura).
+- **Cámara** cuando habla a la lente o enseña el teléfono. En la intro, si la pantalla no enseña nada relevante, no
+  hay pantalla: van gráficos de lo que dice.
+- Pantalla quieta: zoom suave a la zona que cambia o que nombra (0.6 s, ≤ 1.25×, sin cortar texto, pocos zooms). No
+  meter zoom automático al entrar a cada pantalla: hace que «pulse».
+- Tramos de pantalla > ~30 s: un respiro de cámara, solo donde ve a la lente.
+- Ojo: Pablo se quejó de los dos extremos, de demasiada pantalla fija (EP3, V3 del EP4) y de demasiada cámara (V4
+  del EP4). Revisar el corte completo antes de mandarlo.

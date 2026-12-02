@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sala de Revisión</title>
-<script type="application/json" id="claude-artifacts-manifest">{"permissions": []}</script>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600&display=swap">
 <style>
 /* VOICE: una sala de edición de noche: callada, precisa, el video manda.
@@ -87,6 +87,257 @@ textarea{width:100%;min-height:76px;resize:vertical;background:var(--bg);border:
 .empty p{color:var(--mute);margin:0 0 10px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
+/* ---- nuevo video, terminal ---- */
+.dlg{position:fixed;inset:0;background:rgba(10,10,15,.72);display:grid;place-items:center;padding:16px;z-index:50}
+.dlg[hidden]{display:none}
+.card{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.card h2{font:700 26px/1.1 var(--display);letter-spacing:-.03em;margin:0}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-weight:600;font-size:14px}
+.field input,.field select,.field textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:16px;width:100%}
+.styles{display:grid;gap:8px}
+.style{display:flex;flex-direction:column;gap:3px;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.style b{font:700 16px/1.2 var(--display)}
+.style span{font-size:13px;color:var(--mute)}
+.style[aria-pressed=true]{border-color:var(--accent)}
+.steps{margin:0;padding-left:20px;color:var(--mute);font-size:14px}
+.drawer{position:fixed;left:0;right:0;bottom:0;height:min(46vh,480px);background:#08080C;border-top:1px solid var(--line);display:flex;flex-direction:column;z-index:40}
+.drawer[hidden]{display:none}
+.drawer .dh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px max(12px,2vw);border-bottom:1px solid var(--line)}
+.drawer .dh b{font:700 14px/1 var(--display)}
+.drawer .dh .btn{min-height:34px;padding:6px 10px;font-size:13px}
+#term{flex:1;padding:6px 8px;min-height:0}
+#reqOut{font:500 12px/1.5 var(--mono);white-space:pre-wrap;color:var(--mute);margin:0}
+
+.fb{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg)}
+.fbCrumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:13px}
+.fbCrumbs .crumb{background:none;border:0;color:var(--ink);padding:4px 6px;border-radius:6px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.fbCrumbs .crumb:last-child{color:var(--accent);text-decoration:none;font-weight:600}
+.fbCrumbs .sep{color:var(--mute)}
+.fbList{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.fbItem{width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:9px 10px;display:flex;gap:10px;align-items:center;min-height:40px}
+.fbItem:hover,.fbItem:focus-visible{background:var(--panel2)}
+.fbItem .ico{color:var(--mute);font-size:11px}
+body.withDrawer main{padding-bottom:min(46vh,480px)}
+/**
+ * Copyright (c) 2014 The xterm.js authors. All rights reserved.
+ * Copyright (c) 2012-2013, Christopher Jeffrey (MIT License)
+ * https://github.com/chjj/term.js
+ * @license MIT
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ * THE SOFTWARE.
+ *
+ * Originally forked from (with the author's permission):
+ *   Fabrice Bellard's javascript vt100 for jslinux:
+ *   http://bellard.org/jslinux/
+ *   Copyright (c) 2011 Fabrice Bellard
+ *   The original design remains. The terminal itself
+ *   has been extended to include xterm CSI codes, among
+ *   other features.
+ */
+
+/**
+ *  Default styles for xterm.js
+ */
+
+.xterm {
+    cursor: text;
+    position: relative;
+    user-select: none;
+    -ms-user-select: none;
+    -webkit-user-select: none;
+}
+
+.xterm.focus,
+.xterm:focus {
+    outline: none;
+}
+
+.xterm .xterm-helpers {
+    position: absolute;
+    top: 0;
+    /**
+     * The z-index of the helpers must be higher than the canvases in order for
+     * IMEs to appear on top.
+     */
+    z-index: 5;
+}
+
+.xterm .xterm-helper-textarea {
+    padding: 0;
+    border: 0;
+    margin: 0;
+    /* Move textarea out of the screen to the far left, so that the cursor is not visible */
+    position: absolute;
+    opacity: 0;
+    left: -9999em;
+    top: 0;
+    width: 0;
+    height: 0;
+    z-index: -5;
+    /** Prevent wrapping so the IME appears against the textarea at the correct position */
+    white-space: nowrap;
+    overflow: hidden;
+    resize: none;
+}
+
+.xterm .composition-view {
+    /* TODO: Composition position got messed up somewhere */
+    background: #000;
+    color: #FFF;
+    display: none;
+    position: absolute;
+    white-space: nowrap;
+    z-index: 1;
+}
+
+.xterm .composition-view.active {
+    display: block;
+}
+
+.xterm .xterm-viewport {
+    /* On OS X this is required in order for the scroll bar to appear fully opaque */
+    background-color: #000;
+    overflow-y: scroll;
+    cursor: default;
+    position: absolute;
+    right: 0;
+    left: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.xterm .xterm-screen {
+    position: relative;
+}
+
+.xterm .xterm-screen canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+.xterm .xterm-scroll-area {
+    visibility: hidden;
+}
+
+.xterm-char-measure-element {
+    display: inline-block;
+    visibility: hidden;
+    position: absolute;
+    top: 0;
+    left: -9999em;
+    line-height: normal;
+}
+
+.xterm.enable-mouse-events {
+    /* When mouse events are enabled (eg. tmux), revert to the standard pointer cursor */
+    cursor: default;
+}
+
+.xterm.xterm-cursor-pointer,
+.xterm .xterm-cursor-pointer {
+    cursor: pointer;
+}
+
+.xterm.column-select.focus {
+    /* Column selection mode */
+    cursor: crosshair;
+}
+
+.xterm .xterm-accessibility:not(.debug),
+.xterm .xterm-message {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    z-index: 10;
+    color: transparent;
+    pointer-events: none;
+}
+
+.xterm .xterm-accessibility-tree:not(.debug) *::selection {
+  color: transparent;
+}
+
+.xterm .xterm-accessibility-tree {
+  user-select: text;
+  white-space: pre;
+}
+
+.xterm .live-region {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+.xterm-dim {
+    /* Dim should not apply to background, so the opacity of the foreground color is applied
+     * explicitly in the generated class and reset to 1 here */
+    opacity: 1 !important;
+}
+
+.xterm-underline-1 { text-decoration: underline; }
+.xterm-underline-2 { text-decoration: double underline; }
+.xterm-underline-3 { text-decoration: wavy underline; }
+.xterm-underline-4 { text-decoration: dotted underline; }
+.xterm-underline-5 { text-decoration: dashed underline; }
+
+.xterm-overline {
+    text-decoration: overline;
+}
+
+.xterm-overline.xterm-underline-1 { text-decoration: overline underline; }
+.xterm-overline.xterm-underline-2 { text-decoration: overline double underline; }
+.xterm-overline.xterm-underline-3 { text-decoration: overline wavy underline; }
+.xterm-overline.xterm-underline-4 { text-decoration: overline dotted underline; }
+.xterm-overline.xterm-underline-5 { text-decoration: overline dashed underline; }
+
+.xterm-strikethrough {
+    text-decoration: line-through;
+}
+
+.xterm-screen .xterm-decoration-container .xterm-decoration {
+	z-index: 6;
+	position: absolute;
+}
+
+.xterm-screen .xterm-decoration-container .xterm-decoration.xterm-decoration-top-layer {
+	z-index: 7;
+}
+
+.xterm-decoration-overview-ruler {
+    z-index: 8;
+    position: absolute;
+    top: 0;
+    right: 0;
+    pointer-events: none;
+}
+
+.xterm-decoration-top {
+    z-index: 2;
+    position: relative;
+}
+
 @media (max-width:900px){main{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid var(--line)}video{height:min(62vh,620px)}.compare video{height:min(48vh,440px)}}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
@@ -99,6 +350,10 @@ textarea{width:100%;min-height:76px;resize:vertical;background:var(--bg);border:
   <label class="hint" for="vidSel">Video</label>
   <select id="vidSel" aria-label="Video"></select>
   <button class="btn ghost" id="cmpBtn" aria-pressed="false">Comparar</button>
+  <button class="btn ghost" id="devChip" hidden title="Esta computadora"></button>
+  <button class="btn ghost" id="stylesBtn" hidden>Estilos</button>
+  <button class="btn ghost" id="claudeBtn" hidden>Abrir sesión de Claude</button>
+  <button class="btn primary" id="newBtn" hidden>Nuevo video</button>
   <button class="btn" id="installBtn" hidden>Instalar como app</button>
 </header>
 
@@ -134,7 +389,7 @@ textarea{width:100%;min-height:76px;resize:vertical;background:var(--bg);border:
       <form class="compose" id="compose">
         <span class="at" id="atLbl">Nota en 0:00.0</span>
         <textarea id="noteTxt" placeholder="¿Qué cambiarías en este momento?" aria-label="Nota"></textarea>
-        <div class="row"><button class="btn primary" id="saveNote" type="submit">Guardar nota</button><span class="hint" id="composeHint">Se guarda en el segundo donde está el video. Luego dile a Claude en su sesión: «revisa mis notas».</span></div>
+        <div class="row"><button class="btn primary" id="saveNote" type="submit">Guardar nota</button><span class="hint" id="composeHint">Se guarda en el segundo donde está el video.</span></div>
       </form>
       <div class="row"><div class="filter" role="group" aria-label="Filtro"><button id="fOpen" aria-pressed="true">Abiertas</button><button id="fAll" aria-pressed="false">Todas</button></div><span class="sp"></span><span class="hint" id="countLbl"></span></div>
       <ul class="notes" id="notes"></ul>
@@ -142,6 +397,58 @@ textarea{width:100%;min-height:76px;resize:vertical;background:var(--bg);border:
     <div class="pane info" id="paneInfo" hidden></div>
   </aside>
 </main>
+<div class="dlg" id="newDlg" hidden role="dialog" aria-modal="true" aria-labelledby="newTitle">
+  <form class="card" id="newForm">
+    <h2 id="newTitle">Nuevo video</h2>
+    <div class="field"><label for="nvName">Nombre</label><input id="nvName" required placeholder="Por ejemplo: Robot de cocina" autocomplete="off"></div>
+    <div class="field"><span style="font-weight:600;font-size:14px">Estilo</span><div class="styles" id="nvStyles"></div></div>
+    <div class="field"><label for="nvHost">Se trabaja en</label><select id="nvHost"></select><span class="hint" id="nvNoHost" hidden>Ninguna computadora trabaja videos todavía. Abre la app instalada en tu PC y dale acceso completo.</span></div>
+    <div class="field"><label for="nvFolder">Carpeta del proyecto en esa computadora</label>
+      <div class="row" style="flex-wrap:nowrap"><input id="nvFolder" autocomplete="off" style="flex:1"><button class="btn" type="button" id="fbOpenBtn" aria-expanded="false" aria-controls="fb">Elegir carpeta…</button></div>
+      <div class="fb" id="fb" hidden>
+        <div class="fbCrumbs" id="fbCrumbs"></div>
+        <ul class="fbList" id="fbList"></ul>
+        <p class="hint" id="fbHere" style="margin:0"></p>
+        <div class="row"><button class="btn primary" type="button" id="fbUse" disabled>Usar esta carpeta</button><button class="btn ghost" type="button" id="fbNew">Nueva carpeta aquí con el nombre del video</button></div>
+      </div>
+      <span class="hint">Navega por las carpetas de esa computadora (aunque estés en otra). Si ya tiene tus tomas, elígela; si no, crea una nueva. Nada se copia entre computadoras.</span></div>
+    <div class="field"><label for="nvBrief">Brief</label><textarea id="nvBrief" placeholder="De qué trata, fuentes o links, qué tomas grabaste, lo que quieras que Claude sepa."></textarea></div>
+    <ol class="steps"><li>Se crea (o se usa) la carpeta en esa computadora, con tu brief en BRIEF.md.</li><li>Se abre ahí una sesión de Claude Code con Remote Control: la ves en tu app de Claude en el Mac o el teléfono, con el nombre del video.</li><li>Le mandas el primer mensaje (te lo dejo listo para copiar) y trabaja como siempre. Cada versión llega aquí para tus notas.</li></ol>
+    <div class="field" id="nvFirstBox" hidden><span style="font-weight:600;font-size:14px">Primer mensaje para la sesión</span><textarea id="nvFirst" readonly rows="2"></textarea><div class="row"><button class="btn" type="button" id="nvCopy">Copiar</button><span class="hint" id="nvFirstHint">Abre la sesión en tu app de Claude (Code → sesiones; aparece con el nombre del video) y pégalo.</span></div></div>
+    <div class="row"><button class="btn primary" type="submit" id="nvGo">Crear y abrir la carpeta</button><button class="btn ghost" type="button" id="nvCancel">Cancelar</button></div>
+    <div class="row" id="nvNext" hidden><p class="hint" id="nvWhere" style="width:100%;margin:0"></p><button class="btn primary" type="button" id="nvStart">Abrir sesión de Claude con Remote Control</button><button class="btn ghost" type="button" id="nvOpen">Abrir la carpeta otra vez</button></div>
+  </form>
+</div>
+
+<div class="dlg" id="devDlg" hidden role="dialog" aria-modal="true" aria-labelledby="devTitle">
+  <form class="card" id="devForm">
+    <h2 id="devTitle">Esta computadora</h2>
+    <div class="field"><label for="dvName">Nombre</label><input id="dvName" autocomplete="off" placeholder="PC estudio"></div>
+    <label class="row"><input type="checkbox" id="dvHost"> Trabaja videos: guarda las carpetas, corre Claude Code y sube las versiones</label>
+    <p class="hint">Deja la app abierta en la computadora que trabaja. Desde las demás controlas: creas videos, platicas con Claude y dejas notas.</p>
+    <div class="row"><button class="btn primary" type="submit">Guardar</button><button class="btn ghost" type="button" id="dvCancel">Cancelar</button></div>
+  </form>
+</div>
+
+<div class="dlg" id="skDlg" hidden role="dialog" aria-modal="true" aria-labelledby="skTitle">
+  <div class="card">
+    <h2 id="skTitle">Estilos de video</h2>
+    <p class="hint" style="margin:0">Compara los estilos instalados con los de GitHub (claude-skills · skills/video-styles) y los actualiza. Un estilo que cambiaste en esa computadora no se toca sin que lo pidas.</p>
+    <div class="field"><label for="skHost">En la computadora</label><select id="skHost"></select></div>
+    <p id="skSum" style="margin:0;font-weight:600"></p>
+    <div class="styles" id="skList"></div>
+    <label class="row" id="skAutoRow"><input type="checkbox" id="skAuto"> Actualizar solos en esta computadora (al abrir la app y cada 6 horas, si no hay una sesión de Claude abierta)</label>
+    <div class="row"><button class="btn primary" type="button" id="skApply" disabled>Actualizar</button><button class="btn ghost" type="button" id="skRefresh">Buscar otra vez</button><button class="btn ghost" type="button" id="skClose">Cerrar</button></div>
+  </div>
+</div>
+
+<section class="drawer" id="drawer" hidden aria-label="Claude Code">
+  <div class="dh"><b>Claude Code</b><span class="hint" id="termWhere"></span><span class="sp"></span>
+    <button class="btn" id="tNotes">Mandar mis notas</button><button class="btn ghost" id="tOpen">Abrir Claude</button><button class="btn ghost" id="tContinue">Continuar sesión</button><button class="btn ghost" id="tStop">Cerrar sesión</button><button class="btn ghost" id="tReq">Revisar requisitos</button><button class="btn ghost" id="tFolder">Abrir carpeta</button><button class="btn ghost" id="tClose">Ocultar</button></div>
+  <pre id="reqOut" hidden></pre>
+  <div id="term"></div>
+</section>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -162,7 +469,7 @@ async function start(){
   const db=await claude.use('db');
   st.user=await claude.use('user');
   if(!db){showEmpty('La sala necesita tu sesión','Abre esta página con tu cuenta de Claude para ver los videos y dejar notas.');return}
-  st.db=db;
+  st.db=db;watchDevices();
   try{st.me=await st.user?.id()}catch(e){}
   try{st.canWrite=await st.user?.can('data.write')}catch(e){}
   loadTimer=setTimeout(()=>showEmpty('No se pudo cargar todavía','Los videos no responden. Revisa tu conexión; la página sigue intentando.'),10000);
@@ -170,7 +477,7 @@ async function start(){
     clearTimeout(loadTimer);
     st.videos=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.updated||'').localeCompare(String(a.updated||'')));
     renderVideoSel();
-    if(!st.videos.length){showEmpty('Todavía no hay videos','Abre una sesión de Claude Code en la carpeta del video, escribe la skill del estilo (por ejemplo /reel-editorial-pablo) y cada versión aparecerá aquí para tus notas.');return}
+    if(!st.videos.length){showEmpty('Todavía no hay videos','Cuando Claude termine una versión de un reel, la sube aquí con lo que cambió. Pídeselo en tu sesión de edición.');return}
     if(!st.vid||!st.videos.some(v=>v.id===st.vid)){let h=location.hash.slice(1);selectVideo(st.videos.some(v=>v.id===h)?h:st.videos[0].id)}
   },err=>{clearTimeout(loadTimer);showEmpty('No se pudo cargar','La sala no pudo leer los videos ('+(err&&err.code||'error')+').')});
 }
@@ -188,7 +495,7 @@ function selectVideo(id){
   },err=>toast('No se pudieron leer las versiones'));
   unsubC=st.db.collection('comments').where('video','==',id).onSnapshot(snap=>{
     st.comments=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.t||0)-(b.t||0));
-    renderVersions();renderNotes();renderPins();renderInfo();resolveNames();updateBadge();
+    renderVersions();renderNotes();renderPins();renderInfo();resolveNames();updateBadge();bridgeNotes();
   },err=>toast('No se pudieron leer las notas'));
 }
 
@@ -317,18 +624,478 @@ $('selB').onchange=e=>{st.curB=+e.target.value;loadPlayers()};
 $('vidSel').onchange=e=>selectVideo(e.target.value);
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==st.vid&&st.videos.some(v=>v.id===h))selectVideo(h)});
 
-/* ---------- app de escritorio ---------- */
-let desk=null;
+/* ---------- equipos, trabajos y terminal remota (el PC trabaja, el Mac controla) ---------- */
+let desk=null,assets=null,room=null,full=false,home='',sep='/',plat='';
+let term=null,fit=null,pty=null,ptyCwd='',ptyVideo=null,bridgeTimer=null,beatTimer=null;
+let me={id:null,name:'',host:true},devices=[],termMode='local',termDevice=null,outQ='',outBuf='',flushT=null,jobUnsub=null;
+const STYLES={
+  'reel-editorial-pablo':{name:'Reel editorial',desc:'Tú a cámara alternando con escenas en la identidad B2, hecho en código.',format:'9:16'},
+  'short-explicativo':{name:'Short explicativo',desc:'Cuentas una historia de IA y cada dato sale con su fuente.',format:'9:16'},
+  'es-real-o-es-hype':{name:'¿Es real o es hype?',desc:'Pones a prueba un video viral de IA y das un veredicto.',format:'9:16'},
+  'video-largo-y-teaser':{name:'Video largo + teaser',desc:'Episodio de YouTube con su teaser vertical.',format:'16:9'}
+};
+let pickStyle='reel-editorial-pablo',newVideo=null,folderTouched=false;
+const busy=new Set(),done=new Set(),lastNotes={},lastRes={},seenJobs=new Set();
+const slugify=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)||'video';
+const J=(...p)=>p.filter(Boolean).join(sep).replace(/[\\/]+/g,sep);
+const abs=rel=>!rel?'':(/^([A-Za-z]:|[\\/])/.test(rel)?rel:J(home,...rel.split('/')));
+const relOf=a=>a.toLowerCase().startsWith(home.toLowerCase())?a.slice(home.length).replace(/^[\\/]+/,'').split(/[\\/]/).join('/'):a;
+const online=d=>d&&d.lastSeen&&(Date.now()-Date.parse(d.lastSeen))<150000;
+const devName=id=>(devices.find(d=>d.id===id)||{}).name||'otro equipo';
+const curVideo=()=>st.videos.find(v=>v.id===st.vid);
+const isLocal=v=>!v||!v.host||v.host===me.id;
+const START=v=>`claude "/${v.skill||'reel-editorial-pablo'} Lee BRIEF.md de esta carpeta: ahí está mi brief y cómo dejar cada versión para la Sala de Revisión."`;
+const RESUME=v=>`claude "/${v.skill||'reel-editorial-pablo'} Retoma este proyecto: lee BRIEF.md y BITACORA.md si existen y dime en qué vamos."`;
+const NOTES_MSG='Revisa mis notas abiertas en sala/notas.json de la Sala de Revisión, corrígelas y deja la versión nueva en sala/ como dice BRIEF.md.';
+
 function icon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#0A0A0F';x.fillRect(0,0,256,256);
   x.fillStyle='#F5F4EF';x.beginPath();x.roundRect(78,40,100,176,16);x.fill();x.fillStyle='#0A0A0F';x.beginPath();x.moveTo(112,96);x.lineTo(156,128);x.lineTo(112,160);x.closePath();x.fill();
   x.fillStyle='#FF7A1A';x.fillRect(40,214,176,14);x.fillRect(150,200,12,42);return c.toDataURL('image/png')}
 function updateBadge(){if(!desk?.app?.dock)return;const n=st.comments.filter(c=>c.status!=='resolved').length;desk.app.dock.setBadge(n?String(n):'').catch(()=>{})}
+
 async function setupDesktop(){
-  desk=await claude.use('desktop');
-  if(desk?.window){desk.app.dock.setIcon(icon()).catch(()=>{});desk.window.setOptions({titleBarStyle:'default',width:1280,height:860,minWidth:420,minHeight:600,backgroundColor:'#0A0A0F'}).catch(()=>{});updateBadge();return}
-  const b=$('installBtn');const offer=s=>{if(s==='available'){b.hidden=false;b.textContent='Instalar como app'}else if(s==='installed'&&desk?.install?.open){b.hidden=false;b.textContent='Abrir app'}else b.hidden=true};
-  try{offer(await desk?.install?.state())}catch(e){}
-  b.onclick=async()=>{try{const open=b.textContent==='Abrir app';const r=await desk.install[open?'open':'request']();if(r==='installed')offer('installed');else if(r==='failed')toast('No se pudo instalar')}catch(e){toast('No se pudo instalar')}};
+  desk=await claude.use('desktop');assets=await claude.use('assets');room=await claude.use('room');
+  setupRoom();
+  $('newBtn').hidden=false;$('claudeBtn').hidden=false;
+  if(desk?.window){
+    desk.app.dock.setIcon(icon()).catch(()=>{});
+    desk.window.setOptions({titleBarStyle:'default',width:1280,height:860,minWidth:420,minHeight:600,backgroundColor:'#0A0A0F'}).catch(()=>{});
+    updateBadge();
+    let s='unavailable';try{s=await desk.permissions.state('full-access')}catch(e){}
+    if(s==='granted')await enableFull();
+  }else{
+    const b=$('installBtn');const offer=s=>{if(s==='available'){b.hidden=false;b.textContent='Instalar como app'}else if(s==='installed'&&desk?.install?.open){b.hidden=false;b.textContent='Abrir app'}else b.hidden=true};
+    try{offer(await desk?.install?.state())}catch(e){}
+    b.onclick=async()=>{try{const open=b.textContent==='Abrir app';const r=await desk.install[open?'open':'request']();if(r==='installed')offer('installed');else if(r==='failed')toast('No se pudo instalar')}catch(e){toast('No se pudo instalar')}};
+  }
+  renderDevChip();
+}
+function watchDevices(){
+  if(!st.db||watchDevices.on)return;watchDevices.on=true;
+  st.db.collection('devices').onSnapshot(s=>{devices=s.docs.map(d=>({id:d.id,...d.data()}));renderDevChip();renderTermHead();if(!$('newDlg').hidden)renderHosts()},()=>{});
+  setInterval(()=>{renderDevChip();renderTermHead()},30000);
+}
+async function ensureFull(){
+  if(full)return true;if(!desk?.permissions){toast('Esto necesita la app instalada en esta computadora.');return false}
+  try{const r=await desk.permissions.request(['full-access']);if(r['full-access']==='granted'){await enableFull();return full}
+    if(r['full-access']==='denied'){toast('Diste "No permitir". Actívalo en Permisos de la app.');desk.permissions.manage().catch(()=>{});return false}}catch(e){}
+  toast('Sin acceso completo esta computadora no puede trabajar videos.');return false;
+}
+async function enableFull(){
+  try{plat=await desk.os.platform();home=await desk.os.homedir();sep=plat==='win32'?'\\':'/';full=true}catch(e){full=false;return}
+  await loadIdentity();await beat();if(!beatTimer)beatTimer=setInterval(beat,60000);
+  listenJobs();
+  if(!bridgeTimer)bridgeTimer=setInterval(bridgeTick,5000);
+  bridgeTick();bridgeNotes();renderDevChip();
+  if(me.autoSkills)startSkillsAuto();
+}
+
+/* ---- identidad de este equipo ---- */
+async function loadIdentity(){
+  const dir=J(home,'.sala-revision'),f=J(dir,'device.json');
+  try{Object.assign(me,JSON.parse(await desk.fs.readFile(f,'utf8')))}catch(e){}
+  if(!me.id){me.id='d'+Math.random().toString(36).slice(2,10);let hn='';try{hn=await desk.os.hostname()}catch(e){}
+    me.name=(hn||(plat==='win32'?'PC':'Mac')).replace(/\.local$/,'');me.host=true;await saveIdentity()}
+}
+async function saveIdentity(){try{await desk.fs.mkdir(J(home,'.sala-revision'),{recursive:true});await desk.fs.writeFile(J(home,'.sala-revision','device.json'),JSON.stringify({id:me.id,name:me.name,host:me.host,autoSkills:!!me.autoSkills},null,2),'utf8')}catch(e){}}
+async function beat(){if(!st.db||!me.id)return;try{await st.db.doc('devices/'+me.id).set({name:me.name,platform:plat,host:!!me.host,lastSeen:new Date().toISOString()})}catch(e){}}
+function renderDevChip(){
+  const b=$('devChip');if(!b)return;
+  b.hidden=false;
+  if(full&&me.id)b.textContent=me.name+(me.host?' · trabaja videos':' · control');
+  else{const h=devices.filter(d=>d.host&&online(d));b.textContent=h.length?'Control remoto · '+h.map(d=>d.name).join(', ')+' en línea':'Control remoto · ningún equipo en línea'}
+}
+$('devChip').onclick=async()=>{
+  if(!(full&&me.id)){if(desk?.window){if(!await ensureFull())return}else{toast('Para que esta computadora trabaje videos, instala la app aquí.');return}}
+  $('dvName').value=me.name;$('dvHost').checked=!!me.host;$('devDlg').hidden=false;$('dvName').focus();
+};
+$('devForm').addEventListener('submit',async e=>{e.preventDefault();me.name=$('dvName').value.trim()||me.name;me.host=$('dvHost').checked;await saveIdentity();await beat();renderDevChip();$('devDlg').hidden=true;toast('Listo: '+me.name)});
+$('dvCancel').onclick=()=>$('devDlg').hidden=true;
+
+/* ---- trabajos: lo que el control remoto le pide al equipo que trabaja ---- */
+function listenJobs(){
+  if(jobUnsub||!st.db||!me.id)return;
+  jobUnsub=st.db.collection('jobs').where('device','==',me.id).where('status','==','pending').onSnapshot(async s=>{
+    for(const d of s.docs){if(seenJobs.has(d.id))continue;seenJobs.add(d.id);await runJob(d.id,d.data())}
+  },()=>{});
+}
+async function runJob(id,j){
+  let result='',status='done';
+  try{result=await doAction(j.kind,j.video,j.text)||''}catch(e){status='error';result=String(e&&e.message||e).slice(0,300)}
+  try{await st.db.doc('jobs/'+id).update({status,result,finished:new Date().toISOString()})}catch(e){}
+}
+async function videoDoc(id){const v=st.videos.find(x=>x.id===id);if(v)return v;const d=await st.db.doc('videos/'+id).get();return d.exists?{id,...d.data()}:null}
+/* corre aquí (equipo que trabaja) */
+async function doAction(kind,vid,text){
+  if(kind==='list')return JSON.stringify(await listLocal(String(text||'')));
+  if(kind==='mkdir'){const rel=String(text||'');if(!rel||rel.includes('..'))throw new Error('Carpeta no válida');await desk.fs.mkdir(abs(rel),{recursive:true});return JSON.stringify({ok:true})}
+  if(kind==='launch'){const v=await videoDoc(vid);if(!v)throw new Error('No encuentro el video '+vid);return await launchSession(v)}
+  if(kind==='skills-check')return JSON.stringify(await skillsCheckLocal());
+  if(kind==='skills-apply')return JSON.stringify(await skillsApplyLocal(text?String(text).split(',').filter(Boolean):[]));
+  const v=await videoDoc(vid);if(!v)throw new Error('No encuentro el video '+vid);
+  const cwd=abs(v.folder);
+  if(kind==='create'){await desk.fs.mkdir(J(cwd,'sala'),{recursive:true});const bf=J(cwd,'BRIEF.md');
+    if(await desk.fs.exists(bf))await desk.fs.writeFile(J(cwd,'sala','BRIEF-sala.md'),briefText(v),'utf8');else await desk.fs.writeFile(bf,briefText(v),'utf8');
+    desk.shell.openPath(cwd).catch(()=>{});return 'Carpeta lista en '+me.name+': '+v.folder}
+  if(kind==='open'){await openPty(v,text||START(v));return 'Claude abierto en '+me.name}
+  if(kind==='resume'){await openPty(v,RESUME(v));return 'Claude abierto en '+me.name}
+  if(kind==='continue'){await openPty(v,'claude --continue');return 'Sesión retomada'}
+  if(kind==='say'){if(!pty||ptyVideo!==v.id)await openPty(v,RESUME(v));await new Promise(r=>setTimeout(r,pty&&ptyVideo===v.id?0:4000));await pty.write(String(text||'')+'\r');return 'Enviado'}
+  if(kind==='notes'){await bridgeNotes(true);if(!pty||ptyVideo!==v.id){await openPty(v,RESUME(v));await new Promise(r=>setTimeout(r,6000))}await pty.write(NOTES_MSG+'\r');return 'Notas enviadas a Claude'}
+  if(kind==='stop'){if(pty){await pty.kill().catch(()=>{});pty=null}return 'Terminal cerrada'}
+  if(kind==='req')return await requirements();
+  throw new Error('Trabajo desconocido: '+kind);
+}
+/* desde aquí: local si el video es de este equipo, si no, un trabajo para el otro */
+async function act(kind,v,text){
+  const quiet=['create','req','launch','list','mkdir'].includes(kind);
+  if(isLocal(v)){if(!await ensureFull())return null;if(!quiet){openDrawerLocal(v)}return doAction(kind,v.id,text)}
+  const host=devices.find(d=>d.id===v.host);
+  if(!online(host))toast(devName(v.host)+' no está en línea: el encargo espera a que abra la app');
+  const ref=await st.db.collection('jobs').add({device:v.host,video:v.id,kind,text:text||null,status:'pending',created:new Date().toISOString()});
+  if(!quiet)openDrawerRemote(v);
+  return new Promise(ok=>{const un=ref.onSnapshot(d=>{const x=d.data();if(x&&x.status!=='pending'){un();if(x.status==='error')toast('En '+devName(v.host)+': '+x.result);ok(x.result||'')}},()=>ok(null));setTimeout(()=>{un();ok(null)},120000)});
+}
+
+/* ---- terminal ---- */
+function loadScript(u){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ko;document.head.append(s)})}
+async function ensureTerm(){
+  if(term)return true;
+  try{await loadScript('https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.min.js');await loadScript('https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.10.0/lib/addon-fit.min.js')}
+  catch(e){toast('No cargó la terminal; revisa tu conexión');return false}
+  term=new Terminal({fontFamily:'"IBM Plex Mono", Menlo, Consolas, monospace',fontSize:13,cursorBlink:true,scrollback:4000,theme:{background:'#08080C',foreground:'#F5F4EF',cursor:'#FF7A1A',selectionBackground:'#1D2DFF'}});
+  fit=new FitAddon.FitAddon();term.loadAddon(fit);term.open($('term'));
+  term.onData(d=>{if(termMode==='local'){if(pty)pty.write(d).catch(()=>{})}else if(room&&termDevice)room.emit('keys',{device:termDevice,data:d}).catch(()=>{})});
+  const ro=new ResizeObserver(()=>{if($('drawer').hidden)return;try{fit.fit();sendSize()}catch(e){}});ro.observe($('term'));
+  return true;
+}
+function sendSize(){if(!term)return;if(termMode==='local'){if(pty)pty.resize(term.cols,term.rows).catch(()=>{})}else if(room&&termDevice)room.emit('resize',{device:termDevice,cols:term.cols,rows:term.rows}).catch(()=>{})}
+function showDrawer(on){$('drawer').hidden=!on;document.body.classList.toggle('withDrawer',on);if(on&&fit)setTimeout(()=>{try{fit.fit();sendSize();term.focus()}catch(e){}},30)}
+async function openDrawerLocal(v){if(!await ensureTerm())return;if(termMode!=='local'){termMode='local';termDevice=null;term.reset();if(outBuf)term.write(outBuf)}showDrawer(true);renderTermHead()}
+async function openDrawerRemote(v){if(!await ensureTerm())return;if(termMode!=='remote'||termDevice!==v.host){termMode='remote';termDevice=v.host;term.reset();term.write('\x1b[90mConectando con '+devName(v.host)+'…\x1b[0m\r\n');if(room)room.emit('snapreq',{device:v.host}).catch(()=>{})}showDrawer(true);renderTermHead()}
+function renderTermHead(){
+  const v=curVideo();if($('drawer').hidden)return;
+  const where=termMode==='local'?('aquí'+(me.name?' ('+me.name+')':'')):devName(termDevice)+(online(devices.find(d=>d.id===termDevice))?' · en línea':' · fuera de línea');
+  $('termWhere').textContent='en '+where+(v&&v.folder?' · '+v.folder:'');
+  $('tFolder').hidden=termMode!=='local';
+}
+async function openPty(v,cmd){
+  const cwd=abs(v.folder);
+  if(!await desk.fs.exists(cwd))throw new Error('No encuentro la carpeta '+v.folder+' en '+me.name);
+  if(pty&&ptyCwd!==cwd){try{await pty.kill()}catch(e){}pty=null;outBuf='';if(termMode==='local'&&term)term.reset()}
+  if(!pty){
+    let cols=110,rows=30;if(term&&termMode==='local'){try{fit.fit()}catch(e){}cols=term.cols;rows=term.rows}
+    pty=desk.pty.spawn(undefined,[],{cols,rows,cwd});ptyCwd=cwd;ptyVideo=v.id;
+    const mine=pty;
+    pty.onData(d=>{outBuf=(outBuf+d).slice(-60000);if(termMode==='local'&&term)term.write(d);outQ+=d;if(!flushT)flushT=setTimeout(flushOut,120)});
+    pty.onExit(()=>{if(pty===mine){pty=null;const m='\r\n\x1b[90m[la terminal se cerró]\x1b[0m\r\n';if(termMode==='local'&&term)term.write(m);outQ+=m;flushOut()}});
+    pty.onError(err=>{const m='\r\n\x1b[31m'+String(err&&err.message||err)+'\x1b[0m\r\n';if(termMode==='local'&&term)term.write(m);outQ+=m;flushOut();if(pty===mine)pty=null});
+    if(cmd)await new Promise(r=>setTimeout(()=>{if(pty===mine)mine.write(cmd+'\r').catch(()=>{});r()},900));
+  }else if(cmd){await pty.write(cmd+'\r')}
+}
+const CH=900;
+function emitChunks(topic,base,text){if(!room)return;const parts=[];for(let i=0;i<text.length;i+=CH)parts.push(text.slice(i,i+CH));if(!parts.length)parts.push('');
+  parts.forEach((d,i)=>room.emit(topic,{...base,part:i,of:parts.length,data:d}).catch(()=>{}))}
+function flushOut(){flushT=null;if(!outQ||!room||!me.id){outQ='';return}const data=outQ.length>CH*20?outQ.slice(-CH*20):outQ;outQ='';emitChunks('term',{device:me.id,video:ptyVideo},data)}
+let snapParts=[];
+function setupRoom(){
+  if(!room)return;
+  const D=m=>(m&&typeof m.data==='object'&&m.data)||{};
+  room.on('term',m=>{const d=D(m);if(m.sameTab)return;if(termMode==='remote'&&term&&d.device===termDevice&&typeof d.data==='string')term.write(d.data)});
+  room.on('snap',m=>{const d=D(m);if(m.sameTab||termMode!=='remote'||!term||d.device!==termDevice||typeof d.data!=='string')return;
+    if(d.part===0)snapParts=[];snapParts[d.part]=d.data;
+    if(d.part===d.of-1){term.reset();term.write(snapParts.join(''));snapParts=[];if(!d.open)term.write('\r\n\x1b[90m[No hay sesión de Claude abierta en '+devName(d.device)+'. Usa "Abrir Claude".]\x1b[0m\r\n')}});
+  room.on('keys',m=>{const d=D(m);if(m.sameTab)return;if(full&&me.id&&d.device===me.id&&pty&&typeof d.data==='string')pty.write(d.data).catch(()=>{})});
+  room.on('resize',m=>{const d=D(m);if(m.sameTab)return;if(full&&me.id&&d.device===me.id&&pty&&d.cols>1&&d.rows>0)pty.resize(Math.min(500,d.cols|0),Math.min(300,d.rows|0)).catch(()=>{})});
+  room.on('snapreq',m=>{const d=D(m);if(m.sameTab)return;if(full&&me.id&&d.device===me.id)emitChunks('snap',{device:me.id,video:ptyVideo,open:!!pty},outBuf.slice(-CH*18))});
+}
+
+/* ---- sesión de Claude Code con Remote Control en el equipo que trabaja ---- */
+const ascii=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ._-]/g,' ').replace(/\s+/g,' ').trim();
+const sessionName=v=>ascii(v.title+' - '+((STYLES[v.skill]||{}).name||v.skill)).slice(0,60)||'Video';
+const firstMsg=v=>'/'+(v.skill||'reel-editorial-pablo')+' Lee BRIEF.md de esta carpeta: ahí está mi brief.';
+async function launchSession(v){
+  const cwd=abs(v.folder);if(!await desk.fs.exists(cwd))throw new Error('No encuentro la carpeta '+v.folder+' en '+me.name);
+  const name=sessionName(v);await desk.fs.mkdir(J(cwd,'sala'),{recursive:true});
+  if(plat==='win32'){
+    const f=J(cwd,'sala','abrir-claude.cmd');
+    await desk.fs.writeFile(f,'@echo off\r\ntitle Claude - '+name+'\r\ncd /d "'+cwd+'"\r\nclaude remote-control --name "'+name+'"\r\n','utf8');
+    await desk.childProcess.exec('start "" "'+f+'"',{timeout:15000});
+  }else{
+    const f=J(cwd,'sala','abrir-claude.command');
+    await desk.fs.writeFile(f,'#!/bin/zsh -l\ncd "'+cwd+'"\nclaude remote-control --name "'+name+'"\n','utf8');
+    await desk.childProcess.exec('chmod +x "'+f+'" && open "'+f+'"',{timeout:15000});
+  }
+  return 'Sesión "'+name+'" abierta en '+me.name+' con Remote Control';
+}
+async function startSession(v){
+  try{const r=await act('launch',v);if(r)toast(r)}catch(e){toast('No pude abrir la sesión: '+String(e.message||e).slice(0,100));return false}
+  return true;
+}
+
+/* ---- botones ---- */
+$('claudeBtn').onclick=async()=>{
+  const v=curVideo();if(!v||!v.folder){toast('Este video no tiene carpeta. Crea uno con "Nuevo video".');return}
+  if(isLocal(v)&&!await ensureFull())return;
+  if(await startSession(v)){try{await navigator.clipboard.writeText(firstMsg(v));toast('Sesión abierta. Primer mensaje copiado: pégalo en la sesión "'+sessionName(v)+'".')}catch(e){}}
+};
+$('tOpen').onclick=()=>{const v=curVideo();if(v)act('resume',v).catch(e=>toast(String(e.message||e)))};
+$('tContinue').onclick=()=>{const v=curVideo();if(v)act('continue',v).catch(e=>toast(String(e.message||e)))};
+$('tNotes').onclick=()=>{const v=curVideo();if(v)act('notes',v).catch(e=>toast(String(e.message||e)))};
+$('tStop').onclick=()=>{const v=curVideo();if(v)act('stop',v).catch(e=>toast(String(e.message||e)))};
+$('tFolder').onclick=()=>{const v=curVideo();if(v&&v.folder&&full)desk.shell.openPath(abs(v.folder)).catch(()=>toast('No pude abrir la carpeta'))};
+$('tClose').onclick=()=>showDrawer(false);
+$('tReq').onclick=async()=>{
+  const v=curVideo();const out=$('reqOut');out.hidden=false;out.textContent='Revisando…';
+  const r=v&&!isLocal(v)?await act('req',v):(await ensureFull()?await requirements():null);
+  out.textContent=r||'Sin respuesta todavía.';
+};
+async function requirements(){
+  const py=plat==='win32'?'python --version':'python3 --version';
+  const checks=[['Claude Code','claude --version'],['ffmpeg','ffmpeg -version'],['Node','node -v'],['Python',py],['git','git --version']];
+  const lines=['En '+me.name+':'];for(const [n,c] of checks){try{const r=await desk.childProcess.exec(c,{timeout:20000});const t=(r.stdout||r.stderr||'').split(/\r?\n/)[0];lines.push((r.code===0?'✓ ':'✗ ')+n+(t?' · '+t.slice(0,70):''))}catch(e){lines.push('✗ '+n+' · no está instalado o no está en el PATH')}}
+  const found=[];for(const id of Object.keys(STYLES)){try{if(await desk.fs.exists(J(home,'.claude','skills',id,'SKILL.md')))found.push(STYLES[id].name)}catch(e){}}
+  lines.push('Estilos: '+(found.join(', ')||'ninguno en .claude/skills'));return lines.join('\n');
+}
+window.addEventListener('beforeunload',()=>{if(pty)pty.kill().catch(()=>{})});
+
+/* ---- estilos de video: actualizar desde GitHub ---- */
+const SK_SCRIPT="// Actualiza los estilos de video desde GitHub (wavexlabs-dev/claude-skills, skills/video-styles) a ~/.claude/skills.\n// Uso: node skills-update.js check            -> estado en JSON, no cambia nada instalado\n//      node skills-update.js apply [ids]      -> trae lo nuevo y copia los estilos sin cambios locales (o los de [ids], separados por coma)\n// Un estilo con cambios locales (archivos distintos a los del repo) no se toca salvo que se pida por nombre.\nconst fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process'), crypto = require('crypto');\nconst mode = process.argv[2] || 'check';\nconst force = (process.argv[3] || '').split(',').filter(Boolean);\nconst HOME = os.homedir(), REPO = path.join(HOME, 'claude-skills'), DEST = path.join(HOME, '.claude', 'skills');\nconst SUB = 'skills/video-styles';\nconst git = a => cp.execFileSync('git', a, { cwd: REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();\nconst out = o => process.stdout.write(JSON.stringify(o));\nconst skip = n => n.startsWith('.') || n === '__pycache__' || n === 'node_modules';\nfunction walk(d, b = '') {\n  let r = [];\n  if (!fs.existsSync(d)) return r;\n  for (const e of fs.readdirSync(d, { withFileTypes: true })) {\n    if (skip(e.name)) continue;\n    const p = path.join(d, e.name), rel = b ? b + '/' + e.name : e.name;\n    if (e.isDirectory()) r = r.concat(walk(p, rel)); else r.push(rel);\n  }\n  return r;\n}\nconst sha = f => crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex');\ntry {\n  if (!fs.existsSync(path.join(REPO, '.git'))) {\n    cp.execFileSync('git', ['clone', '--quiet', '--depth', '30', 'https://github.com/wavexlabs-dev/claude-skills.git', REPO], { stdio: 'ignore' });\n  }\n  git(['fetch', '--quiet', 'origin', 'main']);\n  const head = git(['rev-parse', 'HEAD']), remote = git(['rev-parse', 'origin/main']);\n  const behind = +git(['rev-list', '--count', 'HEAD..origin/main']);\n  const changed = behind ? git(['diff', '--name-only', 'HEAD', 'origin/main', '--', SUB]).split('\\n').filter(Boolean) : [];\n  const localIds = fs.existsSync(path.join(REPO, SUB)) ? fs.readdirSync(path.join(REPO, SUB), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name) : [];\n  const remoteIds = git(['ls-tree', '--name-only', 'origin/main', SUB + '/']).split('\\n').map(x => x.split('/').pop()).filter(Boolean).filter(x => !x.includes('.'));\n  const ids = [...new Set([...localIds, ...remoteIds])];\n  const last = (() => { try { return git(['log', '-1', '--format=%cI %s', 'origin/main', '--', SUB]); } catch (e) { return ''; } })();\n  const styles = ids.map(id => {\n    const src = path.join(REPO, SUB, id), dst = path.join(DEST, id);\n    const installed = fs.existsSync(path.join(dst, 'SKILL.md'));\n    const edits = [];\n    if (installed && fs.existsSync(src)) {\n      const a = new Set(walk(src));\n      for (const f of walk(dst)) {\n        if (!a.has(f)) { edits.push(f); continue; }\n        if (sha(path.join(src, ...f.split('/'))) !== sha(path.join(dst, ...f.split('/')))) edits.push(f);\n      }\n    }\n    return { id, installed, upstream: changed.some(f => f.split('/')[2] === id) || !fs.existsSync(src), edits: edits.slice(0, 12), editCount: edits.length };\n  });\n  if (mode === 'check') { out({ ok: true, head: head.slice(0, 7), remote: remote.slice(0, 7), behind, last, styles }); process.exit(0); }\n  if (behind) git(['merge', '--ff-only', '--quiet', 'origin/main']);\n  const updated = [], skipped = [];\n  for (const s of styles) {\n    const src = path.join(REPO, SUB, s.id), dst = path.join(DEST, s.id);\n    if (!fs.existsSync(src)) continue;\n    const forced = force.includes(s.id);\n    if (s.editCount && !forced) { skipped.push(s.id); continue; }\n    if (s.installed && !s.upstream && !s.editCount && !forced) continue;\n    if (s.installed && !s.editCount) fs.rmSync(dst, { recursive: true, force: true });\n    fs.mkdirSync(DEST, { recursive: true });\n    fs.cpSync(src, dst, { recursive: true, force: true });\n    updated.push(s.id);\n  }\n  out({ ok: true, head: git(['rev-parse', '--short', 'HEAD']), updated, skipped });\n} catch (e) {\n  out({ ok: false, error: String((e.stderr && e.stderr.toString()) || e.message || e).slice(0, 400) });\n}\n";
+let skLast=null,skTimer=null;
+async function skillsRun(mode,forceIds){
+  const dir=J(home,'.sala-revision'),f=J(dir,'skills-update.js');
+  await desk.fs.mkdir(dir,{recursive:true});await desk.fs.writeFile(f,SK_SCRIPT,'utf8');
+  const q=plat==='win32'?'"':"'";
+  const cmd='node '+q+f+q+' '+mode+(forceIds&&forceIds.length?' '+forceIds.join(','):'');
+  const r=await desk.childProcess.exec(cmd,{timeout:600000});
+  let j;try{j=JSON.parse((r.stdout||'').trim())}catch(e){j={ok:false,error:(r.stderr||r.stdout||'Sin respuesta').slice(0,300)}}
+  return j;
+}
+function skSummary(j){
+  if(!j)return'Sin respuesta todavía.';if(!j.ok)return'No pude revisar: '+(j.error||'error');
+  if(j.updated)return j.updated.length?'Actualizados: '+j.updated.map(id=>(STYLES[id]||{}).name||id).join(', ')+(j.skipped&&j.skipped.length?' · sin tocar por cambios locales: '+j.skipped.join(', '):''):(j.skipped&&j.skipped.length?'Nada actualizado: '+j.skipped.join(', ')+' tienen cambios locales':'Todo estaba al día');
+  const pend=j.styles.filter(s=>s.upstream),edits=j.styles.filter(s=>s.editCount);
+  return (j.behind?j.behind+' cambio(s) nuevos en GitHub':'Al día con GitHub')+(pend.length?' · por actualizar: '+pend.map(s=>(STYLES[s.id]||{}).name||s.id).join(', '):'')+(edits.length?' · con cambios locales: '+edits.map(s=>s.id).join(', '):'');
+}
+async function skillsCheckLocal(){const j=await skillsRun('check');skLast={...j,device:me.id,checked:new Date().toISOString()};return j}
+async function skillsApplyLocal(ids){
+  if(pty)toast('La sesión de Claude abierta seguirá con la versión anterior hasta que la reinicies');
+  const j=await skillsRun('apply',ids);skLast=null;return j;
+}
+async function skillsAuto(){
+  if(!full||!me.id||!me.autoSkills)return;
+  try{const j=await skillsCheckLocal();if(!j.ok)return;
+    const ready=j.styles.filter(s=>s.upstream&&!s.editCount);
+    if(ready.length&&!pty){const r=await skillsRun('apply');if(r.ok&&r.updated&&r.updated.length)toast('Estilos actualizados desde GitHub: '+r.updated.map(id=>(STYLES[id]||{}).name||id).join(', '))}
+  }catch(e){}
+}
+function startSkillsAuto(){if(skTimer)return;setTimeout(skillsAuto,20000);skTimer=setInterval(skillsAuto,6*3600*1000)}
+
+/* panel */
+function skHosts(){return hostChoices()}
+async function skOpen(){
+  const s=$('skHost'),list=skHosts();
+  s.replaceChildren(...list.map(d=>{const o=el('option',null,d.name+(d.id===me.id?' (esta computadora)':'')+(online(d)?'':' · fuera de línea'));o.value=d.id;return o}));
+  if(!list.length){$('skList').replaceChildren(el('p','hint','Ninguna computadora trabaja videos todavía. Abre la app instalada en tu PC y dale acceso completo.'));$('skDlg').hidden=false;return}
+  const pref=list.find(d=>d.id!==me.id&&online(d))||list[0];s.value=pref.id;
+  $('skAuto').checked=!!me.autoSkills;$('skAutoRow').hidden=!(full&&me.id);
+  $('skDlg').hidden=false;skCheck();
+}
+async function skDo(kind,ids){
+  const dev=$('skHost').value;
+  if(full&&me.id&&dev===me.id){return kind==='check'?skillsCheckLocal():skillsApplyLocal(ids)}
+  const ref=await st.db.collection('jobs').add({device:dev,video:null,kind:kind==='check'?'skills-check':'skills-apply',text:(ids||[]).join(',')||null,status:'pending',created:new Date().toISOString()});
+  if(!online(devices.find(d=>d.id===dev)))toast(devName(dev)+' no está en línea: el encargo espera a que abra la app');
+  return new Promise(ok=>{const un=ref.onSnapshot(d=>{const x=d.data();if(x&&x.status!=='pending'){un();let j;try{j=JSON.parse(x.result)}catch(e){j={ok:false,error:x.result}}ok(j)}},()=>ok(null));setTimeout(()=>{un();ok(null)},600000)});
+}
+function skRender(j){
+  const box=$('skList');$('skSum').textContent=skSummary(j);
+  if(!j||!j.ok||!j.styles){box.replaceChildren();$('skApply').disabled=true;return}
+  box.replaceChildren(...j.styles.map(s=>{const li=el('div','style');const name=(STYLES[s.id]||{}).name||s.id;
+    li.append(el('b',null,name));
+    const st2=!s.installed?'Nuevo en GitHub: se instala al actualizar':s.editCount?('Tiene '+s.editCount+' archivo(s) cambiados aquí: no se toca'+(s.upstream?'; hay versión nueva en GitHub':'')):s.upstream?'Hay versión nueva en GitHub':'Al día';
+    li.append(el('span',null,st2));
+    if(s.editCount){const det=el('span',null,'Cambios: '+s.edits.join(', ')+(s.editCount>s.edits.length?'…':''));li.append(det);
+      const b=el('button','btn ghost','Reemplazar con la de GitHub');b.type='button';b.style.alignSelf='flex-start';b.onclick=async()=>{b.disabled=true;$('skSum').textContent='Reemplazando '+name+'…';skRender(await skDo('apply',[s.id])&&await skDo('check'))};li.append(b)}
+    return li}));
+  $('skApply').disabled=!j.styles.some(s=>(s.upstream||!s.installed)&&!s.editCount);
+}
+async function skCheck(){$('skSum').textContent='Revisando GitHub… (la primera vez descarga el repo y tarda unos minutos)';$('skApply').disabled=true;skRender(await skDo('check'))}
+$('stylesBtn').onclick=async()=>{if(desk?.window&&!full){if(!await ensureFull())return}skOpen()};
+$('skHost').onchange=skCheck;$('skRefresh').onclick=skCheck;
+$('skApply').onclick=async()=>{$('skApply').disabled=true;$('skSum').textContent='Actualizando…';const r=await skDo('apply');toast(skSummary(r));skRender(await skDo('check'))};
+$('skAuto').onchange=async e=>{me.autoSkills=e.target.checked;await saveIdentity();if(me.autoSkills){startSkillsAuto();skillsAuto()}toast(me.autoSkills?'Los estilos se actualizan solos cada 6 horas':'Actualización automática apagada')};
+$('skClose').onclick=()=>$('skDlg').hidden=true;
+$('skDlg').addEventListener('keydown',e=>{if(e.key==='Escape')$('skDlg').hidden=true});
+
+/* ---- explorador de carpetas de la computadora que trabaja ---- */
+let fbHost=null,fbPath='',fbBusy=false;
+const fbKey=h=>'sala.carpeta.'+h;
+function fbRemember(h,p){try{localStorage.setItem(fbKey(h),p)}catch(e){}}
+function fbRecall(h){try{return localStorage.getItem(fbKey(h))}catch(e){return null}}
+async function listLocal(rel){
+  const ents=await desk.fs.readdir(abs(rel)||home);
+  return {path:rel,dirs:ents.filter(e=>(e.isDirectory||e.isSymbolicLink)&&!e.name.startsWith('.')&&e.name!=='node_modules'&&!/^\$|^AppData$|^Library$/.test(e.name)).map(e=>e.name).sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'})),
+    files:ents.filter(e=>e.isFile&&!e.name.startsWith('.')).length};
+}
+async function hostCall(kind,text){
+  if(full&&me.id&&fbHost===me.id){return kind==='list'?listLocal(text):(await desk.fs.mkdir(abs(text),{recursive:true}),{ok:true})}
+  const ref=await st.db.collection('jobs').add({device:fbHost,video:null,kind,text,status:'pending',created:new Date().toISOString()});
+  return new Promise((ok,ko)=>{const un=ref.onSnapshot(d=>{const x=d.data();if(x&&x.status!=='pending'){un();if(x.status==='error')ko(new Error(x.result));else{try{ok(JSON.parse(x.result))}catch(e){ok({})}}}},()=>ko(new Error('sin respuesta')));setTimeout(()=>{un();ko(new Error(devName(fbHost)+' no respondió'))},45000)});
+}
+function fbCrumbs(){
+  const box=$('fbCrumbs'),parts=fbPath?fbPath.split('/'):[];
+  const mk=(label,p)=>{const b=el('button','crumb',label);b.type='button';b.onclick=()=>fbGo(p);return b};
+  const items=[mk('Inicio ('+(devName(fbHost)||'')+')','')];
+  parts.forEach((x,i)=>{items.push(el('span','sep','/'));items.push(mk(x,parts.slice(0,i+1).join('/')))});
+  box.replaceChildren(...items);
+}
+async function fbGo(p){
+  if(fbBusy)return;fbBusy=true;fbPath=p;fbCrumbs();
+  const list=$('fbList');list.replaceChildren(el('li','hint','Abriendo…'));
+  try{
+    const r=await hostCall('list',p);
+    const items=[];
+    if(p){const up=el('button','fbItem','↑  Subir');up.type='button';up.onclick=()=>fbGo(p.split('/').slice(0,-1).join('/'));items.push(up)}
+    (r.dirs||[]).forEach(n=>{const b=el('button','fbItem');b.type='button';b.append(el('span','ico','▸'),document.createTextNode(n));b.onclick=()=>fbGo(p?p+'/'+n:n);items.push(b)});
+    if(!(r.dirs||[]).length)items.push(el('p','hint','No hay carpetas aquí'+(r.files?' ('+r.files+' archivos)':'')+'.'));
+    list.replaceChildren(...items.map(x=>{const li=el('li');li.append(x);return li}));
+    $('fbHere').textContent=p?('Seleccionada: '+p+(r.files?' · '+r.files+' archivos':'')):'Estás en tu carpeta de usuario';
+    $('fbUse').disabled=!p;fbRemember(fbHost,p);
+  }catch(e){fbBusy=false;if(p){fbRemember(fbHost,'');return fbGo('')}list.replaceChildren(el('li','hint','No pude abrir la carpeta: '+String(e.message||e).slice(0,120)))}
+  fbBusy=false;
+}
+function fbOpen(){
+  fbHost=$('nvHost').value;if(!fbHost){toast('Elige primero la computadora');return}
+  const typed=$('nvFolder').value.trim().split(/[\\/]+/).filter(Boolean).join('/');
+  const start=fbRecall(fbHost)??(typed?typed.split('/').slice(0,-1).join('/'):'Documents');
+  $('fb').hidden=false;$('fbOpenBtn').setAttribute('aria-expanded','true');fbGo(start||'');
+}
+$('fbOpenBtn').onclick=()=>{if(!$('fb').hidden){$('fb').hidden=true;$('fbOpenBtn').setAttribute('aria-expanded','false');return}fbOpen()};
+$('fbUse').onclick=()=>{$('nvFolder').value=fbPath;folderTouched=true;$('fbHere').textContent='Usarás: '+fbPath+'. Si ya tiene tus tomas, Claude las encontrará ahí.';toast('Carpeta elegida: '+fbPath)};
+$('fbNew').onclick=async()=>{
+  const name=($('nvName').value.trim()||'Video nuevo').replace(/[\\/:*?"<>|]/g,'');
+  const p=fbPath?fbPath+'/'+name:name;
+  try{await hostCall('mkdir',p);$('nvFolder').value=p;folderTouched=true;await fbGo(p);toast('Carpeta creada: '+name)}catch(e){toast('No pude crearla: '+String(e.message||e).slice(0,80))}
+};
+$('nvHost').addEventListener('change',()=>{if(!$('fb').hidden)fbOpen()});
+
+/* ---- nuevo video ---- */
+function hostChoices(){const list=devices.filter(d=>d.host);if(full&&me.id&&me.host&&!list.some(d=>d.id===me.id))list.unshift({id:me.id,name:me.name,host:true,lastSeen:new Date().toISOString()});return list}
+function renderHosts(){
+  const s=$('nvHost'),list=hostChoices(),prev=s.value;
+  s.replaceChildren(...list.map(d=>{const o=el('option',null,d.name+(d.id===me.id?' (esta computadora)':'')+(online(d)?'':' · fuera de línea'));o.value=d.id;return o}));
+  if(list.some(d=>d.id===prev))s.value=prev;else{const on=list.find(d=>d.id!==me.id&&online(d));s.value=(on||list[0]||{}).id||''}
+  $('nvNoHost').hidden=!!list.length;$('nvGo').disabled=!list.length;
+}
+function renderStyles(){
+  $('nvStyles').replaceChildren(...Object.entries(STYLES).map(([id,s])=>{const b=el('button','style');b.type='button';b.setAttribute('aria-pressed',String(id===pickStyle));
+    b.append(el('b',null,s.name),el('span',null,s.desc+' · '+s.format+' · /'+id));b.onclick=()=>{pickStyle=id;renderStyles()};return b}));
+}
+const defaultRel=()=>'Documents/Personal Brand/'+(($('nvName').value.trim()||'Video nuevo').replace(/[\\/:*?"<>|]/g,''));
+$('newBtn').onclick=()=>{
+  if(!st.db){toast('Abre la sala con tu sesión de Claude');return}
+  newVideo=null;folderTouched=false;$('fb').hidden=true;$('nvNext').hidden=true;$('nvFirstBox').hidden=true;$('nvGo').hidden=false;$('newForm').reset();renderStyles();renderHosts();$('nvFolder').value=defaultRel();
+  $('newDlg').hidden=false;$('nvName').focus();
+};
+$('nvName').addEventListener('input',()=>{if(!folderTouched)$('nvFolder').value=defaultRel()});
+$('nvFolder').addEventListener('input',()=>folderTouched=true);
+$('nvCancel').onclick=()=>{$('newDlg').hidden=true};
+$('newDlg').addEventListener('keydown',e=>{if(e.key==='Escape')$('newDlg').hidden=true});
+$('devDlg').addEventListener('keydown',e=>{if(e.key==='Escape')$('devDlg').hidden=true});
+function briefText(v){
+  return `# ${v.title}
+
+- Estilo: /${v.skill}
+- Formato: ${v.format}
+- Video en la Sala de Revisión: \`${v.id}\`
+- Creado: ${new Date().toLocaleString('es-MX')}
+
+## Brief de Pablo
+
+${v.brief||'(sin brief: pregúntale a Pablo)'}
+
+## Cómo entregar cada versión (Sala de Revisión)
+
+Sigue \`references/sala-revision.md\` de la skill: copia de revisión menor a 20 MiB, \`upload_asset\` + \`db_write\` a la sala (slug \`4ad0e8df-151d-4f64-977b-3897e7c345b7\`) con el video \`${v.id}\` (ya existe en la sala). No le mandes el MP4 por el chat: Pablo te escribe desde otra computadora por Remote Control.
+
+Si esta sesión no tiene las herramientas de la sala, usa la carpeta \`sala/\` (la app de la sala abierta en esta computadora la sube sola): \`sala/vN.mp4\` (nunca reemplaces una existente) + \`sala/vN.json\` con \`{"label","summary","requests":[],"changes":["0:12 — qué cambió"]}\`; las notas abiertas aparecen en \`sala/notas.json\` y las resueltas se anotan en \`sala/resueltas.json\` como \`{"id","resolved_in","resolution"}\`.
+
+## Notas de Pablo
+
+Cuando te diga "revisa mis notas", léelas en la sala (o en \`sala/notas.json\`), verifícalas en el cuadro, corrige, sube la versión siguiente y márcalas resueltas.
+`;
+}
+$('newForm').addEventListener('submit',async e=>{
+  e.preventDefault();const title=$('nvName').value.trim(),host=$('nvHost').value;if(!title||!host)return;
+  let id=slugify(title),k=2;while(st.videos.some(v=>v.id===id))id=slugify(title)+'-'+(k++);
+  const rel=$('nvFolder').value.trim().split(/[\\/]+/).filter(Boolean).join('/')||defaultRel();
+  const s=STYLES[pickStyle],now=new Date().toISOString();
+  const v={id,title,skill:pickStyle,format:s.format,folder:rel,brief:$('nvBrief').value.trim(),host,status:'en edición',created:now,updated:now};
+  $('nvGo').disabled=true;
+  try{
+    await st.db.doc('videos/'+id).set({title,skill:v.skill,format:v.format,folder:rel,brief:v.brief,host,status:v.status,created:now,updated:now});
+    newVideo=v;if(!st.videos.some(x=>x.id===id))st.videos.push(v);
+    const r=await act('create',v);
+    $('nvGo').hidden=true;$('nvNext').hidden=false;$('nvOpen').hidden=!isLocal(v);
+    $('nvWhere').textContent=isLocal(v)?'Deja tus tomas en la carpeta que se abrió.':'Deja tus tomas en '+devName(host)+', en '+rel+'.'+(r?' ('+r+')':'');
+  }catch(err){toast('No pude crear el video: '+String(err&&err.message||err).slice(0,80))}
+  $('nvGo').disabled=false;
+});
+$('nvOpen').onclick=()=>{if(newVideo&&isLocal(newVideo)&&full)desk.shell.openPath(abs(newVideo.folder)).catch(()=>{})};
+$('nvStart').onclick=async()=>{if(!newVideo)return;$('nvStart').disabled=true;selectVideo(newVideo.id);
+  const ok=await startSession(newVideo);$('nvStart').disabled=false;
+  $('nvFirst').value=firstMsg(newVideo);$('nvFirstBox').hidden=false;
+  $('nvFirstHint').textContent=ok?'Abre la sesión "'+sessionName(newVideo)+'" en tu app de Claude (Code, sesiones de Remote Control) y pega este mensaje.':'No se pudo abrir la sesión. Puedes abrir tú Claude Code en esa carpeta y pegar este mensaje.';};
+$('nvCopy').onclick=()=>{navigator.clipboard.writeText($('nvFirst').value).then(()=>toast('Copiado'),()=>{$('nvFirst').select()})};
+
+/* ---- puente con la carpeta sala/ (solo en el equipo que tiene la carpeta) ---- */
+const mine=v=>v&&v.folder&&(v.host?v.host===me.id:true);
+async function bridgeNotes(force){
+  if(!full)return;const v=curVideo();if(!mine(v))return;
+  const dir=J(abs(v.folder),'sala');
+  const open=st.comments.filter(c=>c.video===v.id&&c.status!=='resolved').map(c=>({id:c.id,v:c.v,t:c.t,text:c.text,created:c.created}));
+  const key=JSON.stringify(open);if(!force&&lastNotes[v.id]===key)return;
+  try{if(!await desk.fs.exists(dir))return;await desk.fs.writeFile(J(dir,'notas.json'),JSON.stringify({video:v.id,actualizado:new Date().toISOString(),notas:open},null,2),'utf8');lastNotes[v.id]=key}catch(e){}
+}
+async function notesFor(v){if(v.id===st.vid)return bridgeNotes();try{const s=await st.db.collection('comments').where('video','==',v.id).where('status','==','open').get();const open=s.docs.map(d=>({id:d.id,...d.data()})).map(c=>({id:c.id,v:c.v,t:c.t,text:c.text,created:c.created}));const key=JSON.stringify(open);if(lastNotes[v.id]===key)return;const dir=J(abs(v.folder),'sala');if(!await desk.fs.exists(dir))return;await desk.fs.writeFile(J(dir,'notas.json'),JSON.stringify({video:v.id,actualizado:new Date().toISOString(),notas:open},null,2),'utf8');lastNotes[v.id]=key}catch(e){}}
+function metaDuration(url){return new Promise(ok=>{const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>ok(isFinite(v.duration)?Math.round(v.duration*100)/100:null);v.onerror=()=>ok(null);v.src=url})}
+async function uploadVersion(v,n,dir){
+  const file=J(dir,'v'+n+'.mp4');const stt=await desk.fs.stat(file);
+  if(stt.size>20*1024*1024){toast('sala/v'+n+'.mp4 pasa de 20 MB: pídele a Claude una copia más ligera');done.add(v.id+'-v'+n);return}
+  if(Date.now()-stt.mtimeMs<4000)return;
+  let meta={};try{meta=JSON.parse(await desk.fs.readFile(J(dir,'v'+n+'.json'),'utf8'))||{}}catch(e){}
+  if(!assets){toast('No puedo subir videos desde aquí (sin permiso de assets)');return}
+  const blob=new Blob([await desk.fs.readFile(file)],{type:'video/mp4'});const up=await assets.upload(blob);
+  const url=URL.createObjectURL(blob);const duration=await metaDuration(url);URL.revokeObjectURL(url);
+  const arr=x=>Array.isArray(x)?x.map(String):[];
+  await st.db.doc('versions/'+v.id+'-v'+n).set({video:v.id,n,label:String(meta.label||''),asset:up.id,duration,source:'sala/v'+n+'.mp4',created:new Date().toISOString(),summary:String(meta.summary||''),requests:arr(meta.requests),changes:arr(meta.changes)});
+  await st.db.doc('videos/'+v.id).update({updated:new Date().toISOString()}).catch(()=>{});
+  done.add(v.id+'-v'+n);toast('V'+n+' de '+(v.title||v.id)+' ya está en la Sala');
+}
+async function applyResolved(v,dir){
+  const f=J(dir,'resueltas.json');let stt;try{stt=await desk.fs.stat(f)}catch(e){return}
+  if(lastRes[v.id]===stt.mtimeMs)return;
+  let list=[];try{const j=JSON.parse(await desk.fs.readFile(f,'utf8'));list=Array.isArray(j)?j:(j.resueltas||[])}catch(e){return}
+  for(const r of list){if(!r||typeof r.id!=='string')continue;
+    try{const d=await st.db.doc('comments/'+r.id).get();if(!d.exists||d.data().video!==v.id||d.data().status==='resolved')continue;
+      await st.db.doc('comments/'+r.id).update({status:'resolved',resolved_in:Number(r.resolved_in)||null,resolution:String(r.resolution||'')})}catch(e){}}
+  lastRes[v.id]=stt.mtimeMs;
+}
+let tickN=0;
+async function bridgeTick(){
+  if(!full||!st.db)return;tickN++;
+  for(const v of st.videos){
+    if(!mine(v))continue;const dir=J(abs(v.folder),'sala');let ents;
+    try{ents=await desk.fs.readdir(dir)}catch(e){continue}
+    for(const e of ents){const m=e.isFile&&e.name.match(/^v(\d+)\.mp4$/i);if(!m)continue;const n=+m[1],key=v.id+'-v'+n;
+      if(done.has(key)||busy.has(key))continue;
+      try{const d=await st.db.doc('versions/'+key).get();if(d.exists){done.add(key);continue}}catch(err){continue}
+      busy.add(key);uploadVersion(v,n,dir).catch(err=>toast('No pude subir V'+n+': '+String(err&&err.message||err).slice(0,60))).finally(()=>busy.delete(key));
+    }
+    if(ents.some(e=>e.name==='resueltas.json'))await applyResolved(v,dir);
+    if(tickN%6===0&&v.id!==st.vid)await notesFor(v);
+  }
 }
 
 tick();start();setupDesktop();

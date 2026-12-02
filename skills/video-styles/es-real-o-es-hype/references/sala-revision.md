@@ -26,6 +26,13 @@ Herramientas, del servidor `claude-artifacts`: `upload_asset`, `db_write`, `db_q
 3. Corrige y sube la versión `N+1` como arriba. En su `changes[]` va cada arreglo con su segundo.
 4. Marca cada nota resuelta con `db_write` `update` en `comments/<id>`, con su `ifVersion`: `{"status": "resolved", "resolved_in": N+1, "resolution": "qué se hizo, en una línea"}`. Lo que no se pudo resolver se queda abierto, y se le explica a Pablo por qué.
 
+## Si la sesión no tiene las herramientas de la sala
+
+Las sesiones que abre la sala con Remote Control (`claude remote-control`) pueden no traer el servidor `claude-artifacts`. En ese caso usa la carpeta `sala/` del proyecto; la app de la Sala, abierta en esta computadora, la sube sola:
+- `sala/vN.mp4` (nunca reemplaces una existente) + `sala/vN.json` con `{"label","summary","requests":[],"changes":["0:12 — qué cambió"]}`;
+- las notas abiertas están en `sala/notas.json`;
+- las resueltas se anotan en `sala/resueltas.json` como `{"id","resolved_in","resolution"}`.
+
 ## Reglas
 
 - Solo copias de revisión. Nunca tomas crudas ni videos completos de terceros.

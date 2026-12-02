@@ -12,6 +12,20 @@ Produce reels 9:16 (1080×1920, 30 fps) en una identidad fija, renderizados cuad
 
 Estado: primera versión. Al final hay una lista de lo que está probado y lo que no; decirlo en cada entrega.
 
+## Al empezar la sesión (antes que nada)
+
+Pablo abre una sesión de Claude Code (en la app de escritorio) en la carpeta del video y escribe `/reel-editorial-pablo`. Con eso:
+
+1. **Estilo al día:** corre `node ~/.claude/skills/reel-editorial-pablo/scripts/actualizar_estilos.js check`.
+   - Si este estilo tiene versión nueva en GitHub y no tiene cambios locales, díselo a Pablo y pregunta si actualizas. Con su sí, corre `apply`, vuelve a leer este `SKILL.md` y sigue.
+   - Si tiene cambios locales, díselo y no lo toques; él decide.
+   - La primera vez descarga el repo en `~/claude-skills` y tarda unos minutos.
+   - Si no hay internet o falla, avisa en una línea y sigue.
+2. **Requisitos de esta computadora:** bash scripts/setup.sh. Si falta algo, dile qué y cómo se instala (Homebrew en Mac, winget en Windows) y espera su sí antes de instalar.
+3. **Remote Control:** recuérdale en una línea que, si va a seguir desde otro dispositivo, active Remote Control en esta sesión.
+4. **Sala de Revisión:** confirma que tienes sus herramientas (`upload_asset`, `db_write`, `db_query` del servidor `claude-artifacts`; si están diferidas, búscalas con ToolSearch). Si no están, díselo: las versiones irán por el chat.
+5. Luego sigue el flujo normal de esta skill: brief, tomas y lo que pida.
+
 ## Antes de empezar
 
 1. **Abrir la brand guide visual** (`assets/brand-guide/index.html`; publicada en https://claude.ai/artifact/E42YHHUcbMymtAZipZUznY): color, tipografía, marco, layouts, fondos, subtítulos, ritmo y sonido con cuadros reales, y lo que ya se rechazó. Es la referencia de cómo se ve el estilo; las reglas detalladas siguen en `references/`.

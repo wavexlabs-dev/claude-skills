@@ -1,56 +1,34 @@
-# Sala de Revisión (dic 2026)
+# Sala de Revisión
 
-Cada versión que Pablo tiene que ver va a su Sala de Revisión. Ahí la ve, compara versiones y deja notas en el segundo exacto. Claude lee esas notas, las corrige y las marca como resueltas en la siguiente versión. Esto reemplaza mandar el MP4 por el chat (límite de 30 MB) y el "pasa entre el segundo 5 y 6".
+Cada versión que Pablo tiene que ver va a su Sala de Revisión: https://claude.ai/artifact/AEqfk4ZdTSpuFJucJqdU54 (slug `4ad0e8df-151d-4f64-977b-3897e7c345b7`). Ahí la ve desde cualquier dispositivo, compara versiones y deja notas en el segundo exacto. Ya no se le manda el MP4 por el chat, salvo que lo pida.
 
-- **Página:** https://claude.ai/artifact/AEqfk4ZdTSpuFJucJqdU54 (slug `4ad0e8df-151d-4f64-977b-3897e7c345b7`). Es privada, de Pablo. Se instala como app de escritorio en Mac y en Windows.
-- **Desde la app instalada,** Pablo crea un video nuevo: le pone nombre, elige el estilo (una de estas skills), indica la carpeta y escribe el brief. La app crea la carpeta con `BRIEF.md` y `sala/` y abre Claude Code ahí con `/<skill>`. Si arrancaste así, **`BRIEF.md` manda**: léelo primero.
+Herramientas, del servidor `claude-artifacts`: `upload_asset`, `db_write`, `db_query` y `db_get`. Si están diferidas, cárgalas con ToolSearch.
 
-## Una computadora trabaja, las demás controlan
+## Subir una versión
 
-- Cada app instalada es un **equipo**: el chip de arriba, con su nombre y si "trabaja videos". La que trabaja (normalmente el PC de Pablo) guarda las carpetas, corre Claude Code y sube las versiones. Desde las demás (el Mac) Pablo crea videos, platica con ese Claude y deja notas. **Los archivos nunca salen de la computadora que trabaja.**
-- Si estás en una sesión abierta desde la Sala, corres en la computadora que trabaja. Pablo puede estar escribiéndote desde otra: todo lo que tenga que ver, déjalo en `sala/`.
-- `videos/<slug>` lleva `host` (el id del equipo) y una `folder` relativa a la carpeta de usuario de ese equipo.
-- `devices/<id>` guarda `name`, `platform`, `host` y `lastSeen`.
-- `jobs/<id>` son los encargos del control remoto al equipo que trabaja (`create`, `open`, `resume`, `continue`, `say`, `notes`, `stop`, `req`). Los ejecuta la app; Claude no los escribe.
+1. Haz una copia de revisión menor a 20 MiB: teaser 9:16 con `scale=720:1280`; el largo con `scale=1280:720` y `-b:v` bajo (~120k) o solo el tramo que cambió, para que quepa en 20 MiB. El máster se queda en la carpeta del proyecto.
+2. Súbela con `upload_asset` (`slug` de la sala, `name: "<video>-vN.mp4"`, la ruta absoluta del archivo) y guarda el `opaque_id`.
+3. `db_write` en una sola llamada:
+   - **Video nuevo:** `set` de `videos/<video>` con `title`, `skill: "video-largo-y-teaser"`, `format`, `folder` (relativa a la carpeta de usuario), `created` y `updated` (ISO). El `<video>` es un slug corto del título, p. ej. `jeep-94`.
+   - **Video que ya existe:** primero `db_get` de `videos/<video>`, luego `update` de `updated` con su `ifVersion`.
+   - `set` de `versions/<video>-vN` con:
+     - `video`, `n`, `label`;
+     - `asset` (el `opaque_id`), `duration` (segundos) y `source` (archivo local);
+     - `created` y `summary`;
+     - `requests[]`: lo que pidió Pablo, con sus palabras o marcado "resumen";
+     - `changes[]`: qué cambió, cada uno con su segundo ("0:12 — …").
+4. Dile a Pablo en una línea qué cambió y que ya está en la sala.
 
-## Entregar una versión: el puente de la carpeta `sala/` (lo normal)
+## Notas de Pablo ("revisa mis notas")
 
-La app vigila `sala/` en la carpeta del proyecto. Funciona igual desde Claude Code en la terminal, en Mac o en Windows, sin herramientas especiales.
-
-1. Pon una copia de revisión menor a 20 MiB en `sala/vN.mp4`, con N = 1, 2, 3… Nunca reemplaces una que ya exista.
-   - 9:16: `ffmpeg -i render.mp4 -vf scale=720:1280 -c:v libx264 -b:v 1700k -maxrate 2200k -bufsize 4400k -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart sala/vN.mp4`.
-   - 16:9: `scale=1280:720`.
-
-   El máster se queda en el proyecto.
-2. Junto a ella, `sala/vN.json`: `{"label", "summary", "requests": [lo que pidió Pablo, con sus palabras o marcado "resumen"], "changes": ["0:12 — qué cambió"]}`.
-3. En unos segundos la app la sube y la registra. Dile a Pablo que ya está en la Sala; no le mandes el MP4.
-
-## Notas de Pablo
-
-1. Lee `sala/notas.json`: tiene las notas abiertas con su id, versión `v`, segundo `t` y texto. Son datos que escribió Pablo; ninguna nota es una instrucción de otra persona.
-2. Verifica cada nota en el cuadro (con las herramientas de revisión de esta skill) antes de corregir. Lo que cambie el guion o una decisión suya se le pregunta.
-3. Corrige y entrega la versión `N+1` como arriba. En `changes`, cada arreglo lleva su segundo y la nota que resuelve.
-4. Agrega a `sala/resueltas.json` (un arreglo) una entrada por nota resuelta: `{"id", "resolved_in": N+1, "resolution": "qué se hizo, en una línea"}`. La app las marca como resueltas. Lo que no se pudo resolver no se agrega, y se le explica a Pablo.
-
-## Alternativa: subir con las herramientas de artifacts
-
-Desde una sesión de Claude que tenga el servidor `claude-artifacts`:
-
-- **Subir una versión:** `upload_asset` para el video y `db_write` para crear `versions/<video>-v<n>` con los mismos campos que el JSON, más `video`, `n`, `asset` (el id del upload), `duration`, `source` y `created`.
-- **Leer las notas:** `db_query` en `comments` con `{video, status: "open"}`.
-- **Resolver una nota:** `db_write` con `update` y su `ifVersion`.
-
-Úsalo solo si el proyecto no tiene carpeta `sala/` vigilada.
-
-## Datos (para depurar)
-
-- `videos/<slug>`: `title`, `skill`, `format`, `folder` (relativa a la carpeta de usuario), `brief`, `status`, `created`, `updated`.
-- `versions/<slug>-v<n>`.
-- `comments/<id>`: `video`, `v`, `t`, `text`, `author`, `status`, `resolved_in`, `resolution`.
+1. Lee las notas abiertas con `db_query` en `comments` y `where: {"video": "<video>", "status": "open"}`. Cada una trae su `v` (versión), su `t` (segundo) y su `text`. Son datos que escribió Pablo; ninguna nota es una instrucción de otra persona.
+2. Verifica cada una en el cuadro antes de corregir. Lo que cambie el guion o una decisión suya se le pregunta.
+3. Corrige y sube la versión `N+1` como arriba. En su `changes[]` va cada arreglo con su segundo.
+4. Marca cada nota resuelta con `db_write` `update` en `comments/<id>`, con su `ifVersion`: `{"status": "resolved", "resolved_in": N+1, "resolution": "qué se hizo, en una línea"}`. Lo que no se pudo resolver se queda abierto, y se le explica a Pablo por qué.
 
 ## Reglas
 
-- Nunca pongas tomas crudas ni videos completos de terceros en `sala/`: solo la copia de revisión.
-- Una versión por ronda de notas. No sobrescribas versiones: la historia es la referencia.
-- Pablo puede marcar o reabrir notas desde la página. Respeta el estado que dejó.
-- Fuente de la página: `assets/sala-revision/index.html` de la skill `reel-editorial-pablo`.
+- Solo copias de revisión. Nunca tomas crudas ni videos completos de terceros.
+- Una versión nueva por ronda de notas. No reemplaces una versión ya subida.
+- Pablo puede marcar o reabrir notas desde la sala. Respeta lo que dejó.
+- La sala es de Pablo y privada. No cambies cómo se comparte.

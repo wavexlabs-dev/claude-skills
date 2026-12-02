@@ -9,6 +9,20 @@ Producir, desde material crudo, un episodio largo (15–40 min) y su teaser vert
 Todo el corte vive en archivos (JSON + scripts ffmpeg), así cada ronda de notas es un re-render parcial y no una
 re-edición a mano.
 
+## Al empezar la sesión (antes que nada)
+
+Pablo abre una sesión de Claude Code (en la app de escritorio) en la carpeta del video y escribe `/video-largo-y-teaser`. Con eso:
+
+1. **Estilo al día:** corre `node ~/.claude/skills/video-largo-y-teaser/scripts/actualizar_estilos.js check`.
+   - Si este estilo tiene versión nueva en GitHub y no tiene cambios locales, díselo a Pablo y pregunta si actualizas. Con su sí, corre `apply`, vuelve a leer este `SKILL.md` y sigue.
+   - Si tiene cambios locales, díselo y no lo toques; él decide.
+   - La primera vez descarga el repo en `~/claude-skills` y tarda unos minutos.
+   - Si no hay internet o falla, avisa en una línea y sigue.
+2. **Requisitos de esta computadora:** revisar que estén `ffmpeg`, `ffprobe`, `python3` y `mlx_whisper` o `whisper` (`scripts/transcribir.sh` los usa). Si falta algo, dile qué y cómo se instala (Homebrew en Mac, winget en Windows) y espera su sí antes de instalar.
+3. **Remote Control:** recuérdale en una línea que, si va a seguir desde otro dispositivo, active Remote Control en esta sesión.
+4. **Sala de Revisión:** confirma que tienes sus herramientas (`upload_asset`, `db_write`, `db_query` del servidor `claude-artifacts`; si están diferidas, búscalas con ToolSearch). Si no están, díselo: las versiones irán por el chat.
+5. Luego sigue el flujo normal de esta skill: brief, tomas y lo que pida.
+
 ## Identidad: siempre de la persona, nunca la del ejemplo
 
 Esta skill define el **proceso**. El **look y la voz** (colores, tipografías, nombre de la serie, encuadres, estilo de
@@ -45,7 +59,7 @@ manda a escuchar.
 12. **Personaje IA (opcional, con costo) ◆.** Ver `references/personaje-ia.md`. Cotizar en dólares/créditos antes.
 13. **Publicación y transcripción.** Ver `references/publicacion.md`.
 
-- **Revisión:** cada versión del largo y del teaser va a la **Sala de Revisión** de Pablo ([references/sala-revision.md](references/sala-revision.md)): copia 1280×720 (o 720×1280) en `sala/vN.mp4` + `sala/vN.json`, notas en `sala/notas.json`. Un largo de 20 min no cabe en 20 MiB: sube el tramo que cambió o baja la tasa (~120 kbps) solo para revisión.
+- **Revisión:** cada versión del largo y del teaser va a la **Sala de Revisión** de Pablo ([references/sala-revision.md](references/sala-revision.md)): copia de revisión subida con sus herramientas; las notas se leen de ahí. Un largo de 20 min no cabe en 20 MiB: sube el tramo que cambió o baja la tasa (~120 kbps) solo para revisión.
 
 ## Recursos
 

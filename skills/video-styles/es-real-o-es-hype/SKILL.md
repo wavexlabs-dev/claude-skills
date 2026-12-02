@@ -8,6 +8,20 @@ description: Formato completo de la serie «¿Es real o es hype?» de Pablo Pare
 Serie de Shorts 1080x1920 donde Pablo toma un video viral sobre IA, lo pone a prueba y dice si es real o es
 hype. Todo lo necesario vive en esta skill: no hace falta cargar `video-short` ni `marca-pablo-video`.
 
+## Al empezar la sesión (antes que nada)
+
+Pablo abre una sesión de Claude Code (en la app de escritorio) en la carpeta del video y escribe `/es-real-o-es-hype`. Con eso:
+
+1. **Estilo al día:** corre `node ~/.claude/skills/es-real-o-es-hype/scripts/actualizar_estilos.js check`.
+   - Si este estilo tiene versión nueva en GitHub y no tiene cambios locales, díselo a Pablo y pregunta si actualizas. Con su sí, corre `apply`, vuelve a leer este `SKILL.md` y sigue.
+   - Si tiene cambios locales, díselo y no lo toques; él decide.
+   - La primera vez descarga el repo en `~/claude-skills` y tarda unos minutos.
+   - Si no hay internet o falla, avisa en una línea y sigue.
+2. **Requisitos de esta computadora:** bash motor/scripts/setup.sh. Si falta algo, dile qué y cómo se instala (Homebrew en Mac, winget en Windows) y espera su sí antes de instalar.
+3. **Remote Control:** recuérdale en una línea que, si va a seguir desde otro dispositivo, active Remote Control en esta sesión.
+4. **Sala de Revisión:** confirma que tienes sus herramientas (`upload_asset`, `db_write`, `db_query` del servidor `claude-artifacts`; si están diferidas, búscalas con ToolSearch). Si no están, díselo: las versiones irán por el chat.
+5. Luego sigue el flujo normal de esta skill: brief, tomas y lo que pida.
+
 ## Cómo trabajar con Pablo
 - Español de México, directo. Recomienda una opción; no hagas cuestionarios largos.
 - Enséñale borradores pronto y deja que comente. Manda siempre la **copia 1080 ligera** (<30 MB) con
@@ -16,7 +30,7 @@ hype. Todo lo necesario vive en esta skill: no hace falta cargar `video-short` n
 - Cualquier generación con IA (música, imágenes) o renta de GPU: cotiza en dólares o créditos y pide permiso.
 - Respalda en `borradores/` antes de cada render final (render.py final borra versiones anteriores).
 
-- **Revisión:** cada borrador y final va a su **Sala de Revisión** ([references/sala-revision.md](references/sala-revision.md)): copia en `sala/vN.mp4` + `sala/vN.json`, notas en `sala/notas.json`. La copia ligera por `SendUserFile` solo si Pablo la pide.
+- **Revisión:** cada borrador y final va a su **Sala de Revisión** ([references/sala-revision.md](references/sala-revision.md)): se sube con sus herramientas y las notas se leen de ahí. La copia ligera por `SendUserFile` solo si Pablo la pide.
 
 ## Flujo de un episodio
 1. **Brief** — el video viral (archivo o liga), qué afirma y qué es en realidad. Lee

@@ -77,6 +77,7 @@ Estado: primera versión. Al final hay una lista de lo que está probado y lo qu
 - En piezas de más de 20 s o primeras versiones: crítico a ciegas (prompt en `references/revision.md`). Verificar cada hallazgo antes de corregirlo.
 
 ### 8. Entrega
+- **Cada versión se sube a la Sala de Revisión** de Pablo (`references/sala-revision.md`): copia de revisión con `scripts/proxy_revision.sh`, `upload_asset` y `db_write`; se le da el link, no el MP4. Sus notas se leen ahí (`db_query`) y se marcan resueltas en la versión siguiente.
 - Enviar el video. Decir qué se midió, qué encontró el crítico y **qué falta oír**: Claude no oye; el timbre lo juzga Pablo.
 - Anotar la ronda en una `BITACORA.md` del proyecto: hallazgo, corrección, números de antes y después.
 
@@ -101,6 +102,7 @@ Estado: primera versión. Al final hay una lista de lo que está probado y lo qu
 | Archivo | Para qué |
 |---|---|
 | `references/preferencias.md` | **Todas las reglas de Pablo en un solo lugar (leer primero)** |
+| `references/sala-revision.md` | Subir cada versión a la Sala de Revisión y leer o resolver las notas de Pablo |
 | `references/reglas-heredadas.md` | Lo que aplica de las skills hermanas (marca, layouts, composición, audio, crítico) |
 | `references/identidad.md` | Paleta, tipografía, marco, tamaños, lo que Pablo rechazó |
 | `references/fondos.md` | Catálogo F1–F11, fondos nuevos por probar F12–F20 y sus reglas |

@@ -16,6 +16,8 @@ hype. Todo lo necesario vive en esta skill: no hace falta cargar `video-short` n
 - Cualquier generación con IA (música, imágenes) o renta de GPU: cotiza en dólares o créditos y pide permiso.
 - Respalda en `borradores/` antes de cada render final (render.py final borra versiones anteriores).
 
+- **Revisión:** cada borrador y final va a su **Sala de Revisión** ([references/sala-revision.md](references/sala-revision.md)): copia en `sala/vN.mp4` + `sala/vN.json`, notas en `sala/notas.json`. La copia ligera por `SendUserFile` solo si Pablo la pide.
+
 ## Flujo de un episodio
 1. **Brief** — el video viral (archivo o liga), qué afirma y qué es en realidad. Lee
    [references/formato.md](references/formato.md) y propón el guion con

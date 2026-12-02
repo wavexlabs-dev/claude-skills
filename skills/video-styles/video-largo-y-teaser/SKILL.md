@@ -45,6 +45,8 @@ manda a escuchar.
 12. **Personaje IA (opcional, con costo) ◆.** Ver `references/personaje-ia.md`. Cotizar en dólares/créditos antes.
 13. **Publicación y transcripción.** Ver `references/publicacion.md`.
 
+- **Revisión:** cada versión del largo y del teaser va a la **Sala de Revisión** de Pablo ([references/sala-revision.md](references/sala-revision.md)): copia 1280×720 (o 720×1280) en `sala/vN.mp4` + `sala/vN.json`, notas en `sala/notas.json`. Un largo de 20 min no cabe en 20 MiB: sube el tramo que cambió o baja la tasa (~120 kbps) solo para revisión.
+
 ## Recursos
 
 - `scripts/transcribir.sh <salida> <clips…>` — palabras con tiempo (mlx_whisper o whisper) + wav por clip.

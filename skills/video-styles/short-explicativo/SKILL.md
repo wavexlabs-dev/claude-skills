@@ -14,6 +14,7 @@ usa la skill `es-real-o-es-hype`.
 ## Cómo trabajar con Pablo
 - Español de México, directo. Recomienda una opción; no hagas cuestionarios largos.
 - Pregunta solo lo que cambia por video: tema, fuentes, si lo quiere a 1.2x, qué música de la biblioteca.
+- **Revisión:** cada borrador y final va a su **Sala de Revisión** ([references/sala-revision.md](references/sala-revision.md)): copia en `sala/vN.mp4` + `sala/vN.json`, notas en `sala/notas.json`. La copia ligera por `SendUserFile` solo si Pablo la pide.
 - Enséñale borradores pronto. Manda la **copia 1080 ligera** (<30 MB) con `SendUserFile`; el master por AirDrop.
 - Tú no puedes oír: música, voz y ruidos los juzga él.
 - Generación con IA (imágenes, video, música) o renta de GPU: cotiza y pide permiso antes. Imágenes y video IA

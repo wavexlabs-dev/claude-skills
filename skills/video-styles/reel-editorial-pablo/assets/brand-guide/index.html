@@ -1,0 +1,443 @@
+<title>Reel Editorial Pablo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: una guía que se ve como el propio reel. Bandas a sangre que cambian de fondo por idea (Ink, Paper, azul, naranja),
+   marco "Pablo / Paredes_" y contador, cuadros reales de los reels como evidencia. Un solo mundo visual: sin tema claro. */
+:root{
+  --ink:#0A0A0F; --blue:#1D2DFF; --paper:#F5F4EF; --orange:#FF7A1A; --slate:#9AA3B2;
+  --ink-2:#14141B; --line:rgba(245,244,239,.14); --line-ink:rgba(10,10,15,.14);
+  --display:"Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --wrap:1180px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;height:auto}
+.band{position:relative;padding-block:clamp(56px,9vw,112px)}
+.wrap{max-width:var(--wrap);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.on-paper{background:var(--paper);color:var(--ink)}
+.on-blue{background:var(--blue);color:var(--paper)}
+.on-orange{background:var(--orange);color:var(--ink)}
+.on-ink2{background:var(--ink-2)}
+.grain::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.08;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* marco del reel, repetido en cada banda */
+.frame{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:clamp(36px,6vw,64px)}
+.mark{font-family:var(--display);font-weight:700;font-size:20px;line-height:1;letter-spacing:-.03em}
+.count{font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.16em;padding-top:3px}
+.eyebrow{font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.16em;text-transform:uppercase;opacity:.75;margin:0 0 14px}
+
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.04em;text-wrap:balance;margin:0}
+h1{font-size:clamp(56px,11vw,148px);line-height:.92}
+h2{font-size:clamp(36px,6vw,72px);line-height:.98;max-width:16ch}
+h3{font-size:22px;line-height:1.1;letter-spacing:-.02em}
+h1 em,h2 em,h3 em{font-style:normal;color:var(--orange)}
+.on-orange h2 em{color:var(--ink);text-decoration:underline;text-decoration-thickness:.08em;text-underline-offset:.1em}
+.lede{font-size:clamp(17px,2vw,20px);max-width:60ch;margin:22px 0 0;opacity:.88}
+p{max-width:65ch}
+.small{font-size:14px;opacity:.8}
+.mono{font-family:var(--mono)}
+
+/* cover */
+.cover{padding-bottom:0}
+.cover .meta{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:28px;font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--slate)}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:clamp(40px,6vw,72px)}
+.strip img{aspect-ratio:9/16;object-fit:cover;width:100%;border-radius:10px}
+@media (max-width:760px){.strip{grid-template-columns:repeat(4,1fr)}.strip img:nth-child(n+5){display:none}}
+
+/* rejillas */
+.grid{display:grid;gap:clamp(16px,2.4vw,28px)}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g5{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.grid>*{min-width:0}
+.head{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px 56px;align-items:end;margin-bottom:clamp(32px,5vw,56px)}
+
+/* rules list */
+.rules{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.rules li{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.on-paper .rules li,.on-orange .rules li{border-top-color:var(--line-ink)}
+.rules li::before{content:"";width:12px;height:12px;margin-top:7px;background:var(--orange)}
+.on-orange .rules li::before{background:var(--ink)}
+.rules b{font-weight:600}
+
+/* color */
+.swatch{border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+.swatch .chip{height:170px;display:flex;align-items:flex-end;padding:16px}
+.swatch .chip span{font-family:var(--display);font-weight:700;font-size:28px;letter-spacing:-.03em}
+.swatch .info{padding:14px 16px 18px;background:var(--ink-2)}
+.swatch .hex{font-family:var(--mono);font-size:13px;letter-spacing:.08em;color:var(--slate);margin-bottom:6px}
+.swatch .info p{margin:0;font-size:14px}
+.ratio{display:flex;height:22px;border-radius:3px;overflow:hidden;margin-top:28px}
+.ratio div{height:100%}
+.ratio-legend{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:10px;font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--slate)}
+
+/* tipografía */
+.specimen{font-family:var(--display);font-weight:700;letter-spacing:-.04em;line-height:.96;font-size:clamp(54px,9.5vw,128px);margin:0}
+.specimen em{font-style:normal;color:var(--orange)}
+.typerow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:baseline;padding:18px 0;border-top:1px solid var(--line-ink)}
+.typerow .s{min-width:0;overflow-wrap:anywhere}
+.typerow .spec{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-align:right;opacity:.7;white-space:nowrap}
+@media (max-width:560px){.typerow{grid-template-columns:1fr}.typerow .spec{text-align:left}}
+.pill{display:inline-block;background:var(--ink);color:var(--paper);font-family:var(--display);font-weight:700;letter-spacing:-.03em;border-radius:10px;padding:6px 16px 9px;font-size:30px}
+.pill em{font-style:normal;color:var(--orange)}
+.no{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.no span{font-family:var(--mono);font-size:12px;letter-spacing:.08em;border:1px solid var(--line-ink);border-radius:999px;padding:6px 12px;text-decoration:line-through;text-decoration-color:var(--orange)}
+
+/* diagrama del cuadro 9:16 */
+.diagram{display:flex;flex-wrap:wrap;gap:clamp(24px,4vw,56px);align-items:flex-start}
+.canvas{position:relative;width:min(300px,100%);aspect-ratio:9/16;background:var(--ink);border:1px solid var(--line);border-radius:6px;overflow:hidden;flex:none}
+.canvas .z{position:absolute;left:0;right:0}
+.canvas .ui{background:repeating-linear-gradient(135deg,rgba(154,163,178,.18) 0 6px,transparent 6px 12px)}
+.canvas .safe{border-top:1px dashed var(--orange);border-bottom:1px dashed var(--orange)}
+.canvas .lbl{position:absolute;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--slate);text-transform:uppercase}
+.canvas .c-mark{position:absolute;left:8.3%;top:5%;font-family:var(--display);font-weight:700;font-size:11px;line-height:1;letter-spacing:-.02em}
+.canvas .c-count{position:absolute;right:8.3%;top:5.4%;font-family:var(--mono);font-size:7px;letter-spacing:.16em}
+.canvas .c-h{position:absolute;left:8.3%;right:8.3%;top:15.6%;font-family:var(--display);font-weight:700;font-size:24px;line-height:.98;letter-spacing:-.04em}
+.canvas .c-h em{font-style:normal;color:var(--orange)}
+.canvas .c-el{position:absolute;left:8.3%;right:8.3%;top:33%;height:22%;background:var(--blue);border-radius:6px}
+.canvas .c-pill{position:absolute;left:50%;transform:translateX(-50%);top:89.4%;background:var(--paper);color:var(--ink);font-family:var(--display);font-weight:700;font-size:11px;border-radius:4px;padding:2px 7px;white-space:nowrap}
+.legend{flex:1 1 320px;min-width:0}
+.legend dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 18px}
+.legend dt{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--orange);white-space:nowrap}
+.legend dd{margin:0}
+
+/* tarjetas de layout / fondo */
+.card{display:flex;flex-direction:column;gap:12px}
+.card .shot{position:relative;border-radius:10px;overflow:hidden;background:var(--ink-2)}
+.card .shot img{width:100%;aspect-ratio:9/16;object-fit:cover}
+.card .tag{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--slate)}
+.on-paper .card .tag,.on-orange .card .tag{color:inherit;opacity:.7}
+.card p{margin:0;font-size:14px}
+.card .dims{font-family:var(--mono);font-size:12px;letter-spacing:.04em;opacity:.8}
+.wide{border-radius:10px;overflow:hidden}
+.wide img{width:100%}
+figure{margin:0}
+figcaption{font-size:14px;margin-top:10px;opacity:.85}
+
+/* catálogo */
+.table-wrap{overflow-x:auto;margin-top:clamp(36px,5vw,56px)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+th,td{text-align:left;padding:11px 12px;border-top:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--slate)}
+td:first-child{font-family:var(--mono);color:var(--orange);white-space:nowrap}
+.st{font-family:var(--mono);font-size:11px;letter-spacing:.08em;white-space:nowrap}
+.st.ok{color:var(--paper)} .st.try{color:var(--slate)}
+
+/* números de sonido y ritmo */
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:0;border-top:1px solid var(--line)}
+.figs div{padding:22px 18px 22px 0;border-bottom:1px solid var(--line)}
+.on-orange .figs,.on-orange .figs div{border-color:var(--line-ink)}
+.figs b{display:block;font-family:var(--display);font-weight:700;font-size:clamp(40px,5vw,60px);letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.figs span{display:block;font-size:14px;margin-top:8px;max-width:24ch}
+
+/* no / sí */
+.verdict{display:grid;gap:22px}
+.verdict figure{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.verdict .v{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.verdict .v.bad{color:var(--slate)} .verdict .v.good{color:var(--orange)}
+.verdict img{border-radius:8px;width:100%}
+.verdict blockquote{margin:0;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:-.02em}
+
+/* checklist */
+.check{list-style:none;margin:0;padding:0;columns:2 340px;column-gap:48px}
+.check li{break-inside:avoid;display:grid;grid-template-columns:22px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.check li::before{content:"";width:16px;height:16px;border:1.5px solid var(--paper);border-radius:3px;margin-top:4px}
+.open{margin-top:40px;padding:22px 24px;border:1px dashed var(--orange);border-radius:6px}
+.open h3{margin-bottom:10px}
+.open ul{margin:0;padding-left:20px}
+footer{padding-block:40px 56px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--slate)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 32px;justify-content:space-between}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+</style>
+
+<!-- 01 · PORTADA -->
+<section class="band cover grain">
+  <div class="wrap">
+    <div class="frame"><div class="mark">Pablo<br>Paredes_</div><div class="count">01 / 12</div></div>
+    <p class="eyebrow">Brand guide · estilo de video</p>
+    <h1>Reel <em>editorial.</em></h1>
+    <p class="lede">Cómo se ven y cómo suenan los reels de Pablo Paredes: él hablando a cámara, alternando con escenas de imagen en la identidad Post-Digital Editorial. Todo lo que hay aquí salió de corregir reels reales, y cada cuadro es de un video publicado o de una prueba.</p>
+    <div class="meta"><span>9:16 · 1080×1920 · 30 fps</span><span>Skill reel-editorial-pablo v0.4</span><span>Dic 2026</span></div>
+    <div class="strip" aria-label="Cuadros del reel Jeep 94">
+      <img src="img/hook.jpg" alt="Gancho: Pablo a pantalla completa con titular" loading="lazy">
+      <img src="img/f1-paper.jpg" alt="Escena sobre Paper con video y burbuja" loading="lazy">
+      <img src="img/f8-naranja.jpg" alt="Escena sobre naranja con diagrama y tarjeta" loading="lazy">
+      <img src="img/f2-azul.jpg" alt="Escena sobre azul con captura y burbuja" loading="lazy">
+      <img src="img/completa.jpg" alt="Pablo a pantalla completa" loading="lazy">
+      <img src="img/ink-lista.jpg" alt="Lista sobre foto oscura" loading="lazy">
+      <img src="img/naranja-figura.jpg" alt="Figura isométrica sobre naranja" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<!-- 02 · ORIGEN -->
+<section class="band on-ink2">
+  <div class="wrap">
+    <div class="frame"><div class="mark">Pablo<br>Paredes_</div><div class="count">02 / 12</div></div>
+    <div class="head">
+      <div><p class="eyebrow">De dónde sale</p><h2>Lo humano dentro del <em>sistema.</em></h2></div>
+      <p class="lede">El estilo parte de este moodboard: estética limpia, imágenes conceptuales en blanco y negro, tipografía contundente y acentos de color. Al video pasaron la paleta, el titular en Space Grotesk, los recortes en grises y el marco con su nombre. Las cursivas con serif se quedaron fuera: dos estilos de letra en un título se leían como plantilla.</p>
+    </div>
+    <figure class="wide"><img src="img/moodboard.jpg" alt="Moodboard Post-Digital Editorial de Pablo Paredes" loading="lazy"></figure>
+  </div>
+</section>
+
+<!-- 03 · COLOR -->
+<section class="band grain">
+  <div class="wrap">
+    <div class="frame"><div class="mark">Pablo<br>Paredes_</div><div class="count">03 / 12</div></div>
+    <div class="head">
+      <div><p class="eyebrow">Color</p><h2>Cinco colores. Un <em>acento.</em></h2></div>
+      <p class="lede">El color lo pone el fondo; lo que va encima va en blanco y negro. El naranja es el único acento y aparece en una sola cosa por escena.</p>
+    </div>
+    <div class="grid g5">
+      <div class="swatch"><div class="chip" style="background:var(--ink);color:var(--paper)"><span>Ink</span></div><div class="info"><div class="hex">#0A0A0F</div><p>Fondo base y texto sobre claro.</p></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--blue);color:var(--paper)"><span>Blue</span></div><div class="info"><div class="hex">#1D2DFF</div><p>Fondo sólido. El objeto, lo que hace la máquina.</p></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--paper);color:var(--ink)"><span>Paper</span></div><div class="info"><div class="hex">#F5F4EF</div><p>Fondo claro, texto sobre oscuro, trazos.</p></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--orange);color:var(--ink)"><span>Orange</span></div><div class="info"><div class="hex">#FF7A1A</div><p>El acento: una palabra, un cuadrito, un trazo.</p></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--slate);color:var(--ink)"><span>Slate</span></div><div class="info"><div class="hex">#9AA3B2</div><p>Líneas secundarias, pliegues de figuras.</p></div></div>
+    </div>
+    <ul class="rules" style="margin-top:40px">
+      <li><span><b>Un solo acento por escena.</b> Si el fondo es naranja, no hay otro acento.</span></li>
+      <li><span><b>Pablo siempre a color.</b> Recortes, fotos y video de la fuente, siempre en blanco y negro con contraste alto.</span></li>
+      <li><span><b>El color depende de la historia,</b> pero nunca sale de la paleta. Nada de degradados hacia morado o cian.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 04 · TIPOGRAFÍA -->
+<section class="band on-paper">
+  <div class="wrap">
+    <div class="frame"><div class="mark">Pablo<br>Paredes_</div><div class="count">04 / 12</div></div>
+    <p class="eyebrow">Tipografía</p>
+    <p class="specimen">Esta vez sí <em>pasó.</em></p>
+    <p class="lede">Space Grotesk 700 para todo lo que se lee grande; IBM Plex Mono solo para el contador, los créditos y lo que es "de máquina" (un archivo, un prompt). Altas y bajas, punto final, y la palabra que importa en naranja.</p>
+    <div style="margin-top:40px">
+      <div class="typerow"><div class="s" style="font-family:var(--display);font-weight:700;font-size:clamp(34px,5vw,56px);letter-spacing:-.04em;line-height:1">Titular de escena.</div><div class="spec">Space Grotesk 700 · 84–150 px · −0.04em · 2–3 líneas</div></div>
+      <div class="typerow"><div class="s" style="font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:-.03em">Un tipo usó IA para hackear su Jeep.</div><div class="spec">Subtítulo del gancho · 78 px</div></div>
+      <div class="typerow"><div class="s"><span class="pill">Claude <em>iba</em> leyendo</span></div><div class="spec">Subtítulo en píldora Ink · 64 px · 2–3 palabras</div></div>
+      <div class="typerow"><div class="s" style="font-family:var(--display);font-weight:500;font-size:22px;letter-spacing:-.02em">Texto de apoyo, listas y etiquetas grandes</div><div class="spec">Space Grotesk 500 · 34–44 px</div></div>
+      <div class="typerow"><div class="s mono" style="font-size:14px;letter-spacing:.16em">06 / 14 · VIDEO: MUHAMMAD ZULALI</div><div class="spec">IBM Plex Mono 500 · 22 px · +0.16em</div></div>
+    </div>
+    <p class="small" style="margin-top:22px">Medidas sobre el cuadro de 1080×1920. Nada por debajo de 22 px. Las palabras del titular entran con la voz: cada una sube 40 px en 0.24 s cuando se dice.</p>
+    <div class="no" aria-label="Lo que no se usa"><span>serif</span><span>manuscrita</span><span>dos estilos en un título</span><span>todo en mayúsculas</span><span>rayita + etiqueta sobre el titular</span></div>
+  </div>
+</section>
+
+<!-- 05 · MARCO Y ZONAS -->
+<section class="band grain">
+  <div class="wrap">
+    <div class="frame"><div class="mark">Pablo<br>Paredes_</div><div class="count">05 / 12</div></div>
+    <div class="head">
+      <div><p class="eyebrow">Marco y zonas</p><h2>Su nombre, un contador y <em>nada más.</em></h2></div>
+      <p class="lede">El marco es fijo en todas las escenas. Cambia de tinta con el fondo: Ink sobre Paper y naranja, Paper sobre todo lo demás. Encima, un grano fractal al 14 % que cambia 12 veces por segundo.</p>
+    </div>
+    <div class="diagram">
+      <div class="canvas" role="img" aria-label="Diagrama del cuadro 9:16 con marco, titular, elemento, subtítulo y zonas de interfaz">
+        <div class="z ui" style="top:0;height:12%"></div>
+        <div class="z ui" style="bottom:0;height:21.9%"></div>
+        <div class="z safe" style="top:14.6%;height:70.8%"></div>
+        <div class="c-mark">Pablo<br>Paredes_</div><div class="c-count">03 / 14</div>
+        <div class="c-h">Claude leía los datos <em>en vivo.</em></div>
+        <div class="c-el"></div>
+        <div class="c-pill">Claude <span style="color:var(--orange)">iba</span> leyendo</div>
+        <span class="lbl" style="right:4%;top:12.6%">y 280</span>
+        <span class="lbl" style="right:4%;top:85.6%">y 1640</span>
+      </div>
+      <div class="legend">
+        <dl>
+          <dt>Marco</dt><dd>"Pablo / Paredes_" arriba a la izquierda en dos líneas, Space Grotesk 700 de 40 px, x 90 · y 96.</dd>
+          <dt>Contador</dt><dd>Arriba a la derecha, Plex Mono 22 px: escena actual / total.</dd>
+          <dt>Titular</dt><dd>Arriba (y ≈ 300), alineado a x 90. En escenas solo tipográficas puede ir al centro.</dd>
+          <dt>Zona segura</dt><dd>y 280–1640, x 90–990 (línea naranja). Reels tapa ~230 px arriba y ~420 abajo (rayado).</dd>
+          <dt>Subtítulo</dt><dd>Píldora centrada en y ≈ 1716.</dd>
+          <dt>Portada</dt><dd>El primer cuadro es la portada: el titular completo, sostenido 0.2 s.</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 · LAYOUTS DE CÁMARA -->
+<section class="band on-blue grain">
+  <div class="wrap">
+    <div class="frame"><div class="mark">Pablo<br>Paredes_</div><div class="count">06 / 12</div></div>
+    <div class="head">
+      <div><p class="eyebrow">Cámara</p><h2>Él, en grande, la mitad del <em style="color:var(--paper);text-decoration:underline;text-decoration-color:var(--orange);text-underline-offset:.1em">tiempo.</em></h2></div>
+      <p class="lede">Su toma cambia de tamaño según lo que hace la escena. La cara se mide sobre el cuadro real y nunca se corta. La cara crece conforme crece la petición: burbuja para la prueba, completa para el llamado.</p>
+    </div>
+    <div class="grid g5">
+      <div class="card"><div class="shot"><img src="img/completa.jpg" alt="Layout completa" loading="lazy"></div><span class="tag">Completa</span><p>Abre el reel y cierra el llamado. Titular abajo, sobre un degradado.</p><span class="dims">1080×1920</span></div>
+      <div class="card"><div class="shot"><img src="img/f8-naranja.jpg" alt="Layout tarjeta" loading="lazy"></div><span class="tag">Tarjeta</span><p>Él grande junto a un gráfico chico. Cuenta como "grande".</p><span class="dims">x470 y860 · 520×780 · r30</span></div>
+      <div class="card"><div class="shot"><img src="img/f2-azul.jpg" alt="Layout burbuja" loading="lazy"></div><span class="tag">Burbuja</span><p>Cuando la imagen es la protagonista. Rectángulo redondeado, no círculo.</p><span class="dims">x721 y1072 · 268×375 · r30</span></div>
+      <div class="card"><div class="shot"><img src="img/c-paper.jpg" alt="Layout mitad" loading="lazy"></div><span class="tag">Mitad</span><p>Imagen arriba, él abajo en plano medio. Para tomas horizontales.</p><span class="dims">x0 y960 · 1080×960</span></div>
+      <div class="card"><div class="shot"><img src="img/referencia.jpg" alt="Video de referencia a pantalla completa" loading="lazy"></div><span class="tag">Video de la fuente</span><p>Al presentar a la persona de la historia, su video llena el cuadro. El corte cae antes de decir su nombre.</p><span class="dims">a sangre · B/N</span></div>
+    </div>
+    <ul class="rules" style="margin-top:44px">
+      <li><span><b>Abre él a pantalla completa</b> y se le ve grande (completa o tarjeta) al menos el 50 % del reel.</span></li>
+      <li><span><b>Nunca dos escenas gráficas con burbuja seguidas.</b> Ningún tramo de más de 8 s sin verlo grande.</span></li>
+      <li><span><b>La toma que mira a la lente,</b> aunque otra suene mejor. Si baja la mirada, ese tramo va cubierto con un gráfico.</span></li>
+      <li><span><b>Pocos cambios de layout</b> (2–3 en 15 s), cada uno con motivo: un corte de toma o un cambio de idea.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 07 · FONDOS -->
+<section class="band grain">
+  <div class="wrap">
+    <div class="frame"><div class="mark">Pablo<br>Paredes_</div><div class="count">07 / 12</div></div>
+    <div class="head">
+      <div><p class="eyebrow">Fondos</p><h2>Cada idea nueva cambia de <em>fondo.</em></h2></div>
+      <p class="lede">El fondo es lo que más mueve el ritmo. Nunca el mismo dos veces seguidas, al menos cinco familias por minuto y siempre un golpe de naranja. El círculo de color sale una vez por reel como mucho.</p>
+    </div>
+    <div class="grid g4">
+      <div class="card"><div class="shot"><img src="img/f1-paper.jpg" alt="Fondo Paper" loading="lazy"></div><span class="tag">F1 · Paper sólido</span><p>Definiciones, la frase que abre, datos.</p></div>
+      <div class="card"><div class="shot"><img src="img/f2-azul.jpg" alt="Fondo azul" loading="lazy"></div><span class="tag">F2 · Azul sólido</span><p>El objeto; lo que hace o guarda la máquina.</p></div>
+      <div class="card"><div class="shot"><img src="img/c-muro.jpg" alt="Fondo muro oscuro" loading="lazy"></div><span class="tag">F3 · Muro oscuro</span><p>El problema, los límites, lo "sucio" del mundo real.</p></div>
+      <div class="card"><div class="shot"><img src="img/f8-naranja.jpg" alt="Fondo naranja" loading="lazy"></div><span class="tag">F8 · Naranja sólido</span><p>Un golpe: una frase o una cifra, 2–3 s.</p></div>
+      <div class="card"><div class="shot"><img src="img/patron-tarjeta.jpg" alt="Fondo trama de puntos" loading="lazy"></div><span class="tag">Trama de puntos</span><p>Naranja con puntos Ink que aparecen abajo. Un resultado.</p></div>
+      <div class="card"><div class="shot"><img src="img/ink-lista.jpg" alt="Foto oscurecida a sangre" loading="lazy"></div><span class="tag">F17 · Foto de la fuente</span><p>Foto real en grises al 25–30 %, con una lista o una cita encima.</p></div>
+      <div class="card"><div class="shot"><img src="img/naranja-figura.jpg" alt="Figura isométrica" loading="lazy"></div><span class="tag">F10 · Figura isométrica</span><p>Un mecanismo que se arma. Una por reel.</p></div>
+      <div class="card"><div class="shot"><img src="img/ex-2.jpg" alt="Escena del explainer" loading="lazy"></div><span class="tag">F5 · Ink + plano</span><p>Objetos y pantallas con un plano de color desfasado detrás.</p></div>
+    </div>
+    <figure class="wide" style="margin-top:36px"><img src="img/lidar.jpg" alt="Prueba con círculos naranja y azul detrás de recortes" loading="lazy"><figcaption>F4 · Ink + círculo, la combinación base: recorte en blanco y negro frente a un círculo pleno. Naranja para lo que ve el ojo, azul para lo que ve la máquina.</figcaption></figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Fondo</th><th>Para qué idea</th><th>Estado</th></tr></thead>
+        <tbody>
+          <tr><td>F1</td><td>Paper sólido</td><td>Definiciones, la frase que abre, datos, cierre</td><td class="st ok">Aprobado</td></tr>
+          <tr><td>F2</td><td>Azul sólido</td><td>El objeto; lo que hace la máquina</td><td class="st ok">Aprobado</td></tr>
+          <tr><td>F3</td><td>Muro oscuro</td><td>Detalle, problema, límites</td><td class="st ok">Aprobado</td></tr>
+          <tr><td>F4</td><td>Ink + círculo</td><td>Una imagen-héroe, un paisaje (una vez por reel)</td><td class="st ok">Aprobado</td></tr>
+          <tr><td>F5</td><td>Ink + plano</td><td>Objetos, documentos, pantallas</td><td class="st ok">Aprobado</td></tr>
+          <tr><td>F6</td><td>Ink + retícula</td><td>Sistemas, cómo funciona algo</td><td class="st ok">Usado</td></tr>
+          <tr><td>F7</td><td>Barra sobre foto</td><td>Personas, lo oculto</td><td class="st try">Por probar</td></tr>
+          <tr><td>F8</td><td>Naranja sólido</td><td>Un golpe: una frase o una cifra</td><td class="st ok">Usado</td></tr>
+          <tr><td>F9</td><td>Lienzo flotante</td><td>Muchos casos y uno elegido</td><td class="st ok">Aprobado</td></tr>
+          <tr><td>F10</td><td>Figura isométrica</td><td>Un mecanismo</td><td class="st ok">Usado</td></tr>
+          <tr><td>F11</td><td>Pixel art a pantalla completa</td><td>Contar una historia con un personaje</td><td class="st ok">Aprobado</td></tr>
+          <tr><td>F17</td><td>Foto de la fuente a sangre</td><td>Citar el lugar, la persona o el documento</td><td class="st ok">Usado (Jeep 94)</td></tr>
+          <tr><td>F12–F20</td><td>Milimétrico, medios tonos, pantalla partida, palabra gigante, código a sangre, ruido nocturno, Slate, muro nuevo</td><td>Ampliar el stock</td><td class="st try">Por probar</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 08 · COMPOSICIÓN -->
+<section class="band on-paper">
+  <div class="wrap">
+    <div class="frame"><div class="mark">Pablo<br>Paredes_</div><div class="count">08 / 12</div></div>
+    <div class="head">
+      <div><p class="eyebrow">Composición</p><h2>Un fondo, un elemento, un <em>texto.</em></h2></div>
+      <p class="lede">Cuando todo compite, no sabes a qué ver. Cada escena tiene una sola cosa principal, y el titular y esa cosa se leen como un bloque.</p>
+    </div>
+    <div class="grid g3">
+      <div class="card"><div class="shot"><img src="img/paper-foto.jpg" alt="Titular y foto pegados" loading="lazy"></div><span class="tag">Titular + elemento</span><p>El elemento va a 90–140 px bajo la última línea del titular. Se coloca respecto del titular, no en una coordenada fija.</p></div>
+      <div class="card"><div class="shot"><img src="img/paper-codex.jpg" alt="Escena con crédito de la fuente" loading="lazy"></div><span class="tag">Material real, con crédito</span><p>Primero el material de la fuente (captura, foto, video), pasado a blanco y negro. Crédito en mono abajo: "VIDEO: NOMBRE".</p></div>
+      <div class="card"><div class="shot"><img src="img/c-azul.jpg" alt="Objeto con un acento naranja chico" loading="lazy"></div><span class="tag">Un acento</span><p>Sobre azul, el acento es un cuadrito naranja. El fondo que sale puede quedarse como forma detrás del siguiente.</p></div>
+    </div>
+    <ul class="rules" style="margin-top:44px">
+      <li><span><b>Recurso especial y regreso.</b> En cada reel, 1–3 momentos con algo nuevo (pixel art, una figura, un objeto en 3D, IA cotizada). Entra, ejemplifica y se regresa al formato base.</span></li>
+      <li><span><b>Es una biblioteca.</b> Lo nuevo se suma a lo aprobado; nunca lo reemplaza.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 09 · SUBTÍTULOS -->
+<section class="band grain">
+  <div class="wrap">
+    <div class="frame"><div class="mark">Pablo<br>Paredes_</div><div class="count">09 / 12</div></div>
+    <div class="head">
+      <div><p class="eyebrow">Subtítulos</p><h2>Siempre, de principio a <em>fin.</em></h2></div>
+      <p class="lede">Pablo comparó la misma versión con y sin subtítulos y eligió con. Mucha gente ve sin sonido, y los subtítulos sostienen la atención. Conviven con el titular: el titular resume, el subtítulo sigue la voz.</p>
+    </div>
+    <div class="grid g3">
+      <div class="card"><div class="shot"><img src="img/hook.jpg" alt="Subtítulos grandes del gancho" loading="lazy"></div><span class="tag">Gancho</span><p>Grandes, 78 px, blancos, bajo el titular de portada.</p></div>
+      <div class="card"><div class="shot"><img src="img/f1-paper.jpg" alt="Subtítulo en píldora sobre Paper" loading="lazy"></div><span class="tag">El resto · píldora Ink</span><p>2–3 palabras, la palabra que se está diciendo en naranja. Se lee igual sobre Paper, naranja, azul o la toma.</p></div>
+      <div class="card"><div class="shot"><img src="img/cierre.jpg" alt="Subtítulo en el cierre" loading="lazy"></div><span class="tag">Revisión</span><p>Nombres y errores de transcripción corregidos a mano (Claude, Muhammad, Anthropic). Mayúscula después de punto.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · RITMO Y SONIDO -->
+<section class="band on-orange">
+  <div class="wrap">
+    <div class="frame"><div class="mark">Pablo<br>Paredes_</div><div class="count">10 / 12</div></div>
+    <div class="head">
+      <div><p class="eyebrow">Ritmo y sonido</p><h2>Solo suena lo que tiene <em>cuerpo.</em></h2></div>
+      <p class="lede">El ritmo lo dan la voz a 1.2x, los cortes limpios y los cambios de fondo. El sonido no decora: la música marca el pulso y solo suena un objeto que se ve y se mueve.</p>
+    </div>
+    <div class="figs">
+      <div><b>1.2x</b><span>Toda la toma acelerada. Sin preguntar.</span></div>
+      <div><b>0.2 s</b><span>De aire entre frases. Ningún corte sobre una palabra.</span></div>
+      <div><b>0.5 s</b><span>Máximo tramo sin movimiento.</span></div>
+      <div><b>10 dB</b><span>La voz sobre la música, donde habla.</span></div>
+      <div><b>−14</b><span>LUFS de la mezcla final, pico ≤ −2 dBFS.</span></div>
+      <div><b>1</b><span>Acento sonoro por reel (dos si pasa de 30 s).</span></div>
+    </div>
+    <ul class="rules" style="margin-top:44px">
+      <li><span><b>Cortes directos,</b> o una cortina de 0.36 s cuando el cambio de fondo cuenta algo. Sin paneles de textura ni zooms decorativos.</span></li>
+      <li><span><b>Sin whooshes ni sonidos de transición.</b> Un corte, un cambio de fondo o de layout no suena. En sus tomas no hay efectos.</span></li>
+      <li><span><b>La voz se limpia al final</b> (Adobe Podcast), cuando el corte ya no va a cambiar, sin cambiarle la duración.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 11 · LO QUE NO -->
+<section class="band on-ink2">
+  <div class="wrap">
+    <div class="frame"><div class="mark">Pablo<br>Paredes_</div><div class="count">11 / 12</div></div>
+    <div class="head">
+      <div><p class="eyebrow">Lo que no hacemos</p><h2>Lo que ya se probó y no <em>quedó.</em></h2></div>
+      <p class="lede">Cada tira es una prueba real de 11–16 s. Están aquí para no repetir el camino.</p>
+    </div>
+    <div class="verdict">
+      <figure><span class="v bad">No · texturas, papeles y píldoras</span><img src="img/no-v1.jpg" alt="Prueba con texturas de muro" loading="lazy"><blockquote>Saturada: no sabías a qué ver.</blockquote></figure>
+      <figure><span class="v bad">No · rayita, etiqueta y foto en tarjeta</span><img src="img/no-v4.jpg" alt="Prueba con etiquetas y foto en tarjeta" loading="lazy"><blockquote>"Grita IA".</blockquote></figure>
+      <figure><span class="v bad">No · manuscrita y fuentes mezcladas</span><img src="img/no-v7.jpg" alt="Prueba con palabras manuscritas" loading="lazy"><blockquote>Una sola familia; el énfasis solo con color.</blockquote></figure>
+      <figure><span class="v bad">No · círculo chico y cinco cambios en 16 s</span><img src="img/no-b3.jpg" alt="Prueba con la cara en un círculo chico" loading="lazy"><blockquote>La cara cortada y transiciones sin motivo.</blockquote></figure>
+      <figure><span class="v good">Sí · la base</span><img src="img/si-v5.jpg" alt="Prueba aprobada con círculo y recorte" loading="lazy"><blockquote>Recorte en blanco y negro, círculo pleno y Space Grotesk sobre Ink.</blockquote></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 12 · ANTES DE ENTREGAR -->
+<section class="band grain">
+  <div class="wrap">
+    <div class="frame"><div class="mark">Pablo<br>Paredes_</div><div class="count">12 / 12</div></div>
+    <p class="eyebrow">Antes de entregar</p>
+    <h2 style="margin-bottom:40px">Si no pasa esta lista, no <em>sale.</em></h2>
+    <ul class="check">
+      <li><span>Abre Pablo a pantalla completa y el primer cuadro es la portada.</span></li>
+      <li><span>Él se ve grande al menos la mitad del reel; ningún tramo de más de 8 s sin verlo grande.</span></li>
+      <li><span>En cada frase, la toma que mira a la lente.</span></li>
+      <li><span>Un fondo, un elemento y un texto por escena; titular y elemento juntos.</span></li>
+      <li><span>Cinco familias de fondo por minuto, con un golpe naranja; el círculo, una vez como mucho.</span></li>
+      <li><span>Un solo acento naranja por escena; Pablo a color, todo lo demás en B/N.</span></li>
+      <li><span>Subtítulos de principio a fin, con los nombres bien escritos.</span></li>
+      <li><span>1.2x, ~0.2 s entre frases y ningún corte sobre una palabra (medido).</span></li>
+      <li><span>Ningún tramo quieto de 0.5 s o más.</span></li>
+      <li><span>Solo suenan objetos que se ven; un acento; −14 LUFS.</span></li>
+      <li><span>Material real con crédito; cualquier generación con IA, cotizada antes.</span></li>
+      <li><span>Verificador en PASA y crítico a ciegas antes de enseñarlo.</span></li>
+    </ul>
+    <div class="open">
+      <h3>Decisiones abiertas</h3>
+      <ul>
+        <li>El marco está en y 96 y el subtítulo en y ≈ 1716, los dos dentro de las zonas que tapa la interfaz de Reels.</li>
+        <li>Piezas del moodboard que todavía no llegan al video: los números grandes "01 / 05", los bloques en mayúsculas espaciadas, la escultura con la barra naranja.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>Pablo Paredes_ · Reel editorial</span><span>Fuente: skill reel-editorial-pablo v0.4 · reels Jeep 94, Dreaming, Pablo's Time y pruebas del 11 nov 2026</span></div></footer>

@@ -14,12 +14,13 @@ Estado: primera versión. Al final hay una lista de lo que está probado y lo qu
 
 ## Antes de empezar
 
-0. **Leer `references/preferencias.md` completo.** Junta todas las reglas que Pablo dio (cortes, 1.2x, tomas mirando a cámara, video de referencia, subtítulos, composición, sonido, proceso). No depende de la memoria de ningún chat.
-1. **Esta skill es autocontenida**: no hace falta cargar `marca-pablo-video` ni otras skills de video. Lo que aplicaba de ellas (voz, regla de costos, layouts, crítico) está en `references/reglas-heredadas.md`. Este estilo usa la identidad B2, no el "Nocturno morado". Primera vez en una computadora: `bash scripts/setup.sh`.
-2. Leer `references/identidad.md`, `references/fondos.md` y `references/recursos.md` completos. Son cortos y contienen los errores que Pablo ya rechazó.
-3. Abrir los dos `resultado.mp4` de ejemplo (o sus `index.html`) antes de diseñar nada.
-4. **Cualquier generación con IA (imágenes, música, efectos) se cotiza y se pide permiso antes.** Nunca generar sin un sí.
-5. Esto es una **biblioteca**: un recurso nuevo se suma a los aprobados, no los reemplaza. No abandonar lo que ya funciona al probar algo.
+1. **Abrir la brand guide visual** (`assets/brand-guide/index.html`; publicada en https://claude.ai/artifact/E42YHHUcbMymtAZipZUznY): color, tipografía, marco, layouts, fondos, subtítulos, ritmo y sonido con cuadros reales, y lo que ya se rechazó. Es la referencia de cómo se ve el estilo; las reglas detalladas siguen en `references/`.
+2. **Leer `references/preferencias.md` completo.** Junta todas las reglas que Pablo dio (cortes, 1.2x, tomas mirando a cámara, video de referencia, subtítulos, composición, sonido, proceso). No depende de la memoria de ningún chat.
+3. **Esta skill es autocontenida**: no hace falta cargar `marca-pablo-video` ni otras skills de video. Lo que aplicaba de ellas (voz, regla de costos, layouts, crítico) está en `references/reglas-heredadas.md`. Este estilo usa la identidad B2, no el "Nocturno morado". Primera vez en una computadora: `bash scripts/setup.sh`.
+4. Leer `references/identidad.md`, `references/fondos.md` y `references/recursos.md` completos. Son cortos y contienen los errores que Pablo ya rechazó.
+5. Abrir los dos `resultado.mp4` de ejemplo (o sus `index.html`) antes de diseñar nada.
+6. **Cualquier generación con IA (imágenes, música, efectos) se cotiza y se pide permiso antes.** Nunca generar sin un sí.
+7. Esto es una **biblioteca**: un recurso nuevo se suma a los aprobados, no los reemplaza. No abandonar lo que ya funciona al probar algo.
 
 ## Flujo
 
@@ -120,6 +121,7 @@ Estado: primera versión. Al final hay una lista de lo que está probado y lo qu
 | `assets/fuentes/` | Space Grotesk 500/700 e IBM Plex Mono 500/600 (woff2, OFL) para trabajar sin internet |
 | `assets/audio/` | Música aprobada (`musica_jeep94.mp3`, la del reel final "Jeep 94") |
 | `assets/ejemplo-jeep94/` | El reel final de referencia: corte multitoma, subtítulos, video de referencia, insertos, guion, bitácora y hoja de cuadros |
+| `assets/brand-guide/` | Brand guide visual del estilo (HTML + cuadros reales en `img/`); `cuadros.py` vuelve a sacar los cuadros. Si cambia una regla, actualizar también la guía |
 | `scripts/setup.sh` | Revisa lo que hace falta la primera vez en una computadora |
 
 ## Qué está probado y qué no (v0.4)

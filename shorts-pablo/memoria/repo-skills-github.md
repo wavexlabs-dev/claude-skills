@@ -8,7 +8,7 @@ metadata:
 The skills Pablo uses are in the GitHub repo `wavexlabs-dev/claude-skills`. The local clone is `C:\Users\Pablo\claude-skills`, and it pushes with the existing credential helper.
 - The live skills are in `~/.claude/skills/`. Edit them there, then copy them into the clone and commit.
 - Repo layout:
-  - `video-largo-y-teaser/` (long episodes)
+  - `skills/video-styles/video-largo-y-teaser/` (long episodes; Pablo wants video formats inside `skills/video-styles/`)
   - `marca-pablo-video/` (brand)
   - `video-short/`
   - `skills/video-styles/*` (formats)

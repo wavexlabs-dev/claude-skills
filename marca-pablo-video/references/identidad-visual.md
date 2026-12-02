@@ -39,3 +39,14 @@ Morado con mesura: solo la palabra que es el punto del rótulo. Títulos de cap�
   marco blanco + píldora blanca `#f4f2ff` con texto negro 800 (≤ 3 palabras: "Ya en México", "Guía completa").
 - Parámetros por URL: `?pill=…&base=…&icon=0&fit=1`. Hacer 2 variantes de píldora y comparar en tamaño chico (≈ 320 px).
 - La miniatura y el título de YouTube se complementan: no repetir las mismas palabras.
+- **EP4 (dic 2026), cómo se hizo y lo que pidió Pablo:**
+  - La base la genera Pablo con IA a partir de un prompt de Claude: Pablo + Cody haciendo un gesto (p. ej. secreto),
+    **sin texto en la imagen**. El texto lo pone Claude en HTML.
+  - Siempre con el **estilo de la plantilla** (Inter Tight 800 blanco, sombra suave, píldora `#f4f2ff`), aunque Pablo
+    mande un boceto con otro estilo: del boceto se toman las palabras, no el look («con el estilo que ya veníamos
+    manejando»).
+  - Título en minúsculas normales, no todo en mayúsculas, en 3 renglones cortos (p. ej. «Conecté / Muse a / WhatsApp»).
+  - **Textos centrados** (vertical y horizontal) en el área libre del lado de Pablo, no pegados a la esquina.
+  - Ícono de la app (el oficial o el del boceto de Pablo, nunca redibujado) a la izquierda de la píldora, ~124 px.
+  - Nada toca la cara, la mandíbula ni a Cody: medir y revisar a tamaño completo y a 320 px.
+  - Plantilla y script: `video-largo-y-teaser/assets/pipeline-referencia/ep4/thumb.html` + `render_thumb.mjs`.

@@ -2,3 +2,12 @@
 - [Flujo de Shorts de Pablo](flujo-shorts-pablo.md) — reglas acordadas: skills, música ElevenLabs, 1.2x, −13 LUFS, master vs share, respaldos
 - [Seguir el flujo de la sesión](seguir-flujo-de-la-sesion.md) — carpeta nueva = solo la toma; no adoptar estilos/assets de otras sesiones
 - [Generar con Sume](generar-con-sume.md) — imágenes/video IA por el MCP de Sume; ElevenLabs solo música
+- [Pantalla completa + burbuja](pantalla-completa-burbuja.md) — al compartir pantalla: app a cuadro completo, Pablo en burbuja a un lado
+- [Todo a 1.2x](reels-siempre-1-2x.md) — Shorts, Reels y episodios largos acelerados a 1.2x sin preguntar
+- [Reels: mirada, pausas, puntos, horizontal](reels-mirada-pausas-puntos.md) — cara solo mirando a cámara (también episodios largos; mirada abajo → pantalla), silencios a 0.14 s, puntos finales, sin franjas
+- [Sin etiqueta de IA](sin-etiqueta-ia.md) — no poner «Recreación hecha con IA» en sus escenas IA
+- [Setup Windows de video-short y es-real-o-es-hype](video-short-windows.md) — parches a re-aplicar tras actualizar cualquiera de las dos skills
+- [Explainer narrado: footage real](explainer-narrado-footage.md) — estilo SaaSFlash = footage + transiciones por objeto, poco texto; ver reel antes de diseñar
+- [Shorts desde el episodio](shorts-desde-episodio.md) — /video-short = 1 teaser + 8–10 piezas reeditadas desde las tomas del episodio largo
+- [Balance pantalla/cámara](pantalla-estatica-alternar.md) — episodios largos: pantalla cuando la explica o la ve, zoom si está quieta, cámara a lente/teléfono
+- [Repo de skills en GitHub](repo-skills-github.md) — wavexlabs-dev/claude-skills; subir aprendizajes tras cada video

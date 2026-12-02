@@ -20,3 +20,9 @@
 - Pedir permiso con el costo en dólares antes de cualquier generación de IA.
 - Privacidad la decide él; difuminado mínimo o nada.
 - Le gusta que se le recomiende una opción en vez de una lista larga.
+- Trabaja muchas veces por **Remote Control** desde el teléfono: no ve rutas locales ni archivos > 30 MB. Mandar
+  archivos con SendUserFile y pegar los textos (descripción, tags, prompts) directo en el chat.
+- Títulos: el gancho no promete algo que el video contradice. En el EP4, «sin permiso de Meta» chocaba con el conector
+  oficial que también se enseña, y «mi WhatsApp» con su consejo de usar un número secundario.
+- Paquete de publicación completo y de una vez: descripción con capítulos y enlaces, **tags**, títulos, miniatura y SRT.
+- Opciones no oficiales (p. ej. WhatsApp sin la API de Meta): aviso de riesgo en el video y en la descripción.

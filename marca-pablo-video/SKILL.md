@@ -23,6 +23,8 @@ de proceso que corresponda: `video-largo-y-teaser` para episodios largos, `video
 - Inter Tight 600/800 para todo; JetBrains Mono solo para código/archivos. Sin serif, sin mezclar familias.
 - Nada encima de la cara: gráficos en la columna x ≤ 600 px (16:9) con plano medio; zonas de Reels 230/420 px.
 - Encuadre cerrado máximo 1.2×; sin zoom por toma.
+- Episodios: todo a 1.2x; pantalla a cuadro completo + Pablo en burbuja; cámara ↔ pantalla por criterio
+  (`references/camara-y-sonido.md`). Miniatura: plantilla de marca, textos centrados (`identidad-visual.md`).
 - YouTube −15 LUFS, reels −12 LUFS, pico −1.5 dBTP.
 - Español de México, cercano y directo; datos con fuente; recomendar una opción.
 - Cualquier generación con IA: cotizar en dólares y pedir permiso.

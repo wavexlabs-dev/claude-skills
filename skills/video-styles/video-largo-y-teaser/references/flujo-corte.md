@@ -36,6 +36,9 @@ aprobación. Gancho de ~20 s. Los nombres de capítulo serán los chapters de Yo
   cambia de plano.
 - Pantalla: mostrar la app completa con sus menús. Zoom ≤ 1.25×, pocos, sin cortar texto, nunca automático por tramo
   (hace que la pantalla «pulse»).
+- Highlights: después de cerrar el corte, sobre lo que la persona nombra en cada instante. Caja y tiempos en
+  `highlights.json`; medir con `ep6/estable.py` y revisar con `ep6/revisa_highlights.py`. Ver «Highlights sobre pantalla»
+  en `reglas-aprendidas.md`.
 
 ## 6. Ensamble
 - Un `.mov` por tramo (`assemble.py cmds` → comandos ffmpeg en paralelo con `xargs -P 4`) + separadores de capítulo,
@@ -56,6 +59,7 @@ separadores con rampas (valores de partida: −4 dB / +5 dB; la marca puede fija
 Medir voz sobre música por tramo. Claude no oye: la persona escucha y decide.
 
 ## 9. Revisión y versiones
+- Uniones: `ep6/uniones.py cortes.json audio/ --texto` en cada versión; lo marcado se compara contra la fuente.
 - Antes de mandar cada versión: revisarla completa cuadro por cuadro (cada 3–5 s; cada 2 s en demos) y buscar los
   datos privados en todo el episodio.
 - Crítico nuevo (subagente) con hoja de contacto, cuadros en marcas de tiempo y la transcripción del corte, antes

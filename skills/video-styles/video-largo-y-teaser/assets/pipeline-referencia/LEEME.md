@@ -24,3 +24,14 @@ privacidad y voz que se listan en `references/reglas-aprendidas.md` (sección EP
 - `render_v10.sh`: el orden de las fases de un render completo.
 - `thumb.html` + `render_thumb.mjs`: miniatura (base generada + título + ícono + píldora) → JPG 1280×720 y prueba a 320 px.
 Las zonas de `TAPAR`, los encuadres y las rutas son del EP4: cambiarlos.
+
+## `ep6/`: highlights, uniones y cambios de última hora (dic 2026)
+Scripts sueltos, sin rutas fijas: reciben los archivos del proyecto. Los formatos están al inicio de `comun.py`.
+- `comun.py`: tramos, y el paso de tiempos entre corte ↔ cámara, corte viejo → corte nuevo y corte → master.
+- `highlights.ejemplo.json`: cajas en pixeles de la grabación y tiempos del corte.
+- `estable.py`: en qué intervalo está quieto en pantalla lo que se quiere marcar.
+- `hl.py`: el PNG del highlight (oscurece el resto y enmarca). El morado es del ejemplo: cambiarlo por el de la marca.
+- `revisa_highlights.py`: qué se dice durante cada highlight, más hojas de cuadros del render.
+- `recorre_highlights.py`: pasa los highlights de una versión del corte a la siguiente.
+- `uniones.py`: busca palabras a medias en cada unión, por energía. `--texto` necesita mlx_whisper (Mac).
+- `recorta_voz.py`: quita de la voz mejorada los mismos tramos que se quitaron del corte.

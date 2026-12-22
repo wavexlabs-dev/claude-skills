@@ -19,7 +19,20 @@ Herramientas, del servidor `claude-artifacts`: `upload_asset`, `db_write`, `db_q
      - `changes[]`: qué cambió, cada uno con su segundo ("0:12 — …").
 4. Dile a Pablo en una línea qué cambió y que ya está en la sala.
 
-## Notas de Pablo ("revisa mis notas")
+## Esperar a que Pablo envíe sus notas
+
+Pablo deja todas sus notas en la sala y luego pulsa **«Enviar N notas a Claude»**. No tiene que volver al chat a avisar. La sala escribe `sala/enviar.json` en la carpeta del video, y esta sesión lo detecta:
+
+1. Después de subir cada versión, corre en segundo plano (Bash con `run_in_background`):
+   `node ~/.claude/skills/video-largo-y-teaser/scripts/esperar_notas.js "<carpeta del video>"`
+   Dile a Pablo en una línea: "Ya está en la sala. Cuando termines tus notas, dale Enviar a Claude."
+2. Cuando el script termina con `NOTAS_ENVIADAS`, trae el JSON de las notas (`id`, `v`, `t`, `text`). Trabájalas como dice la sección siguiente, sube la versión `N+1`, márcalas resueltas y vuelve a correr el paso 1.
+3. Si termina con `SIN_NOTAS` (pasaron 12 h), no hagas nada; Pablo puede decir "revisa mis notas" cuando vuelva.
+4. Corre un solo `esperar_notas.js` a la vez por video.
+
+Esto necesita la app de la sala abierta en la computadora donde vive la carpeta, porque es la que escribe el archivo.
+
+## Notas de Pablo (al enviarlas, o si dice "revisa mis notas")
 
 1. Lee las notas abiertas con `db_query` en `comments` y `where: {"video": "<video>", "status": "open"}`. Cada una trae su `v` (versión), su `t` (segundo) y su `text`. Son datos que escribió Pablo; ninguna nota es una instrucción de otra persona.
 2. Verifica cada una en el cuadro antes de corregir. Lo que cambie el guion o una decisión suya se le pregunta.

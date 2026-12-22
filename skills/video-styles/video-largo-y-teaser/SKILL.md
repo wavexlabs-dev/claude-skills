@@ -74,16 +74,20 @@ manda a escuchar.
     `overlays.py`, `compose.py`, `transcript.py`, `pasada_vN.sh` (re-render parcial), OCR/privacidad.
   - `ep4/` (dic 2026, la base más reciente): guion por oraciones, mirada, actividad de pantalla, `final.py` con
     capas/zoom/difuminado, mapa de voz mejorada y miniatura. Ver la sección `ep4/` del `LEEME.md`.
+  - `ep6/` (dic 2026): highlights por palabra, revisión de uniones y ajustes de corte con la voz ya mejorada. Scripts
+    sin rutas fijas. Ver la sección `ep6/` del `LEEME.md`.
   - `teaser/`: `teaser.py`, `eventos.py`, `mezcla.py`.
   - `escenas/`: escenas TS (tarjeta de pantalla, capítulo, rótulos, teaser) y `thumb.mjs`.
   - `personaje/`: scripts del primer flujo del personaje (referencia histórica; preferir `scripts/alinear_clip_ia.py`).
   Las rutas y nombres de clip están fijos al proyecto original: leer el script antes de usarlo y cambiar rutas.
 
 ## Reglas que más pesan
-- **Leer `references/reglas-aprendidas.md` completo antes de cortar.** Ahí está todo lo que falló en los EP1–EP4.
+- **Leer `references/reglas-aprendidas.md` completo antes de cortar.** Ahí está todo lo que falló en los EP1–EP6.
 - No cortar ideas a la mitad para acortar. Si sale largo, sale largo, pero debe entenderse.
 - Cámara ↔ pantalla por criterio: pantalla cuando cambia, cuando la ve o cuando la señala; cámara cuando habla a la
   lente o enseña el teléfono. Una pantalla quieta lleva zoom suave, no un corte. Se falló hacia los dos extremos.
+- Highlights: sobre lo que se nombra en ese instante, y fuera antes del scroll. Revisarlos con la palabra dicha al lado.
+- Revisar cada unión por energía a los dos lados: whisper no reporta las palabras a medias.
 - Revisar cada versión completa, cuadro por cuadro, antes de mandarla.
 
 - Anclar todo (cortes, gráficos, sfx) a frases de la transcripción, no a segundos.

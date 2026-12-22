@@ -1,6 +1,6 @@
 # Reglas aprendidas
 
-Salieron de notas reales en el EP1 de "Mi Muse y Yo" (nov 2026). Hay dos tipos y no se tratan igual:
+Salieron de notas reales en los EP1 a EP6 de "Mi Muse y Yo" (nov–dic 2026). Primero EP1 y EP2; las de EP3, EP4 y EP6 van al final. Hay dos tipos y no se tratan igual:
 - **Reglas generales:** aplican a cualquier video. El crítico revisa contra ellas.
 - **Preferencias del ejemplo:** eran gusto de esa persona. NO se aplican por defecto: se preguntan en
   `identidad.md` y, si la persona las adopta, van a SU skill de marca.
@@ -11,6 +11,9 @@ Salieron de notas reales en el EP1 de "Mi Muse y Yo" (nov 2026). Hay dos tipos y
 - Ningún gráfico sobre la cara: medir sobre el cuadro real dónde está la cabeza y dejar libre esa zona.
 - Bajo un mismo gráfico, un solo encuadre (no cambiar de plano debajo de un rótulo).
 - Sin zoom por toma en cortes cortos (va y viene sin foco). Zoom solo motivado (señalar algo) y continuo.
+- Alternar planos por frase, no por pieza: si una frase quedó partida en tomas de 1–2 s, todas llevan el mismo
+  plano. En el EP2 alternar en cada pausa dio 7 cambios en 12 s y la nota fue "se abusa de los zoom in y zoom out".
+  Arreglo local: un archivo de rangos de encuadre fijo por clip, sin mover el contador del resto del video.
 - Pantallas de una app: completas con sus menús, para que se entienda dónde está uno.
 - No mezclar familias tipográficas dentro de un mismo título; el color de acento solo donde está el punto del rótulo.
 - Íconos y animales dibujados por sus rasgos distintivos (un pulpo con manto, pupila horizontal y ventosas; una
@@ -26,20 +29,38 @@ Salieron de notas reales en el EP1 de "Mi Muse y Yo" (nov 2026). Hay dos tipos y
 ### Corte
 - No repetir un tema en dos capítulos: mover el bloque (con su gráfico) al capítulo donde va.
 - Revisar los finales de palabra en cada corte: whisper los recorta (en el ejemplo se cortaban "México" y "visto").
-- Cada ronda de notas = versión nueva; la persona compara contra la anterior.
+- Cada ronda de notas = versión nueva; la persona compara contra la anterior. Respaldar `edl.json`, `cortes.json`
+  y scripts tocados con sufijo de la versión anterior antes de cambiarlos.
+- Cuando la persona dice "se traba la voz" en un minuto, buscar la causa en la transcripción: casi siempre es una
+  toma anterior que se quedó a media palabra ("comencé a utili…") antes de la buena. Cortar en el silencio con un
+  punto fijo exacto (`{"fijo": t, "exacto": true}`) y comprobar transcribiendo el render, no solo el corte.
+- La nota describe el síntoma; la causa puede ser otra. Reportar qué era en realidad y cómo se comprobó.
+- Si una palabra de enlace ("pero") queda pegada a la siguiente sin silencio, no cortarla a ciegas: decirlo y
+  dejar que la persona decida al escuchar.
 
 ### Audio
 - Claude no oye: medir (LUFS, voz sobre música por tramo, silencios) y mandar a escuchar.
+- Voz limpiada por fuera (p. ej. Adobe): se limpia una vez y en cada versión se re-mapea por rango de la fuente
+  sobre el nuevo corte. El log debe reportar los segundos que quedaron con audio sin limpiar; deben ser 0.
 - Música más baja bajo la voz y más alta en los separadores, con rampas.
 - Teaser y reels: sfx con su pico alineado al corte; si "no enganchan" falta golpe, no volumen.
 
 ### Personaje IA
 - Clip completo de Seedance + voz original; nunca máscara fija sobre la cara. Ver `personaje-ia.md`.
+- La salida del clip de IA va donde su postura coincide con la toma real (manos, cabeza), no donde termina la
+  generación. Comparar los últimos cuadros de IA con los primeros reales y recortar la duración del clip. En el EP2
+  "el lip sync no cuadra" era el salto de postura al salir (manos juntas vs. dedo arriba), no la boca.
+- Para medir sincronía de boca, una hoja de cuadros de la boca (real vs. IA) sirve; la correlación por diferencia
+  de cuadros sale plana y no dice nada.
 
 ### Técnico
 - Concat: todas las piezas con el mismo SAR, pix_fmt y metadatos de color, o el video se corta en silencio.
 - `rm` con globs relativos tras `cd` lo bloquea la sesión: usar carpetas nuevas en vez de borrar.
 - Renders largos en segundo plano; no matar un render a medias (deja clips truncados): rehacer esos tramos.
+- Revisar espacio libre antes de cada render (`df -h`): un largo de 20 min en 1080p pesa ~2 GB más su 720p y los
+  intermedios. Para liberar, proponer borrar versiones viejas y pedir permiso; nunca borrar entregas sin un sí.
+- Resolución de entrega: la del episodio anterior de la serie. Escalar a 4K no suma nitidez; 4K real exige rehacer
+  todo el pipeline y los gráficos al doble.
 
 ## Preferencias del ejemplo (preguntar, no aplicar)
 Lo que eligió el dueño del EP1. Sirven como preguntas concretas para la persona, no como default:
@@ -50,7 +71,8 @@ Lo que eligió el dueño del EP1. Sirven como preguntas concretas para la person
 - Difuminado mínimo: solo la línea exacta con folio o tarjeta, y solo cuando lo pedía.
 - Alternar cámara ↔ pantalla seguido para dar dinamismo.
 - Subtítulos de 2–3 palabras, 76 px, placa oscura; sin titulares mientras habla en el teaser.
-
+- Episodio completo acelerado a 1.2× (con el tono de voz intacto).
+- Entrega en 1080p aunque grabe en 4K, para que la serie se vea igual.
 
 ## Reglas de los EP3 y EP4 (nov–dic 2026)
 Salieron de las notas reales de los EP3 y EP4. Son reglas generales: el crítico revisa contra ellas.
@@ -138,3 +160,43 @@ Se falló hacia los dos lados, así que la regla es de criterio y no un número 
 - Si una sugerencia del crítico contradice una nota de la persona, gana la nota de la persona. Decirlo al entregar.
 - Remote Control solo muestra archivos ≤ 30 MB. Para revisar desde el teléfono, mandar un extracto o una copia más
   ligera con SendUserFile. Los archivos grandes solo se ven en la app de escritorio.
+
+## Reglas del EP6 (dic 2026)
+Salieron de las notas reales del EP6, un tutorial con mucha pantalla. Son reglas generales: el crítico revisa contra ellas.
+
+### Highlights sobre pantalla
+- El recuadro va sobre lo que la persona **nombra en ese instante**, no sobre "algún elemento" de la pantalla. La nota
+  que lo enseñó: al decir "permisos de escritura", el recuadro seguía sobre "lectura", y pasaba en todo el video.
+- Entra con la palabra y sale antes de un scroll o un cambio de página. Si enumera ("permitir, preguntar y denegar"),
+  salta de fila en fila sin fundido entre ellas; el fundido solo va al entrar y al salir del grupo.
+- Si el elemento no está quieto en pantalla el tiempo suficiente (~0.5 s) mientras lo nombra, no lleva highlight.
+- Método: palabras con tiempo → cuadro de la grabación en esa palabra, con regla de pixeles → caja → `ep6/estable.py`
+  (en qué intervalo está quieta) → render → `ep6/revisa_highlights.py` (cuadros con lo que se dice al lado).
+- Comprobar que "la caja cae sobre un elemento" no es revisar: hay que leer qué se está diciendo en ese cuadro.
+- El PNG de cada highlight se guarda por nombre: si cambian las coordenadas, vaciar la caché o sale la caja vieja.
+
+### Palabras a medias en las uniones
+- Whisper **se calla los pedazos de palabra**: la transcripción del corte salía limpia y se oía "para que directa—".
+  Medir la energía a los dos lados de cada unión (`ep6/uniones.py`) y transcribir lo usado contra lo usado + 1.5 s.
+- Lo que marca es sospecha, no error. No recortar una unión que suena completa.
+- Ajustar un borde "hasta el siguiente silencio" puede tragarse el inicio de la frase siguiente. El corte va en el
+  primer silencio después de la última palabra, aunque dure 0.1 s.
+
+### Cambiar el corte cuando ya hay gráficos y voz mejorada
+- Guardar una copia del corte por versión y pasar los tiempos de una a otra por la fuente (`mapea` en `ep6/comun.py`,
+  `ep6/recorre_highlights.py`). Nunca sumar un desfase a mano.
+- Si el cambio solo **recorta**, quitar el mismo tramo de la voz ya mejorada (`ep6/recorta_voz.py`) y medir el desfase
+  en varios puntos; debe ser 0 ms. Si **alarga**, ese audio no existe: usar `ep4/mapa_voz.py` o volver a pasarla.
+- Si cambia la duración, la música de fondo se regenera, y se vuelven a revisar capítulos y tarjetas de la ficha.
+- Al re-transcribir el corte nuevo cambian los tiempos por palabra: no comparar contra la transcripción anterior.
+
+### Separadores y zoom de pantalla
+- Un zoom que termina justo antes de un separador se sostiene hasta después: el alejamiento cortado parece un salto.
+- Si la grabación cambia de vista justo antes del separador, congelar el último cuadro bueno.
+- Zoom de pantalla: el tope de ~1.25× sigue siendo el default. Para leer listas o menús chicos se puede más (en el EP6,
+  hasta ~1.75×) si es **un solo encuadre sostenido** por bloque, sin cortar texto y con el highlight completo adentro.
+
+### Render y entrega
+- Si Playwright dice que falta su Chromium (el sistema puede vaciar la caché), usar el Chrome instalado:
+  `chromium.launch({ channel: "chrome" })`. No hace falta descargar nada.
+- No copiar ni comprimir una grabación que OBS todavía está escribiendo: comprobar con `lsof` y que el tamaño no crezca.

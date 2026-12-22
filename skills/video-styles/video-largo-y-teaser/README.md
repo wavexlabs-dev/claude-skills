@@ -66,6 +66,7 @@ scripts/
   alinear_clip_ia.py         integra un clip de Seedance con la voz original y mide la boca
 assets/plantilla-marca/      plantilla en blanco para crear tu skill de marca
 assets/pipeline-referencia/  el pipeline real del EP1 (corte, teaser, escenas, personaje) para copiar y adaptar
+                             ep4/ guion, mirada y capas · ep6/ highlights por palabra y revisión de uniones
 docs/                        imágenes de este README
 ```
 
